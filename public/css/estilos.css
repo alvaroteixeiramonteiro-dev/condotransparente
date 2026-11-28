@@ -359,3 +359,25 @@ button.perigo:hover,
     color: var(--texto-suave);
     font-style: italic;
 }
+
+/* Search and filter form above a list */
+.pesquisa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.pesquisa input,
+.pesquisa select {
+    padding: 9px 10px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+}
+
+.pesquisa input {
+    min-width: 220px;
+}
