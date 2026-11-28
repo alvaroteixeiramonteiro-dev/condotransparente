@@ -12,18 +12,17 @@ Work in progress. Implemented so far:
 
 - [x] Registration, login and logout (hashed passwords, sessions)
 - [x] Access control: protected pages redirect visitors to the login
-- [x] Condominiums: list with occurrence count, create (with validation)
-- [x] Condominiums: create, edit and delete
+- [x] Condominiums: list with occurrence count, create, edit and delete (with validation)
 - [x] Occurrences: list
-- [ ] Occurrences: full CRUD, search/filter and detail page
 - [x] Browser-side validation
+- [ ] Occurrences: create, edit, delete, search/filter and detail page
 - [ ] Account page and account deletion (GDPR)
 
 ## Tech stack
 
 - Node.js 22 and Express 5
 - EJS templates, HTML, CSS and plain JavaScript
-- MySQL (mysql2 with a connection pool)
+- MySQL 8 (mysql2 with a connection pool)
 - bcryptjs (password hashing) and express-session (sessions)
 
 ## Data model
@@ -34,24 +33,41 @@ Three tables linked by one-to-many relationships:
 - A user (administrator) owns many condominiums. Deleting a user deletes their
   condominiums (`ON DELETE CASCADE`).
 - A condominium has many occurrences. A condominium that still has occurrences
-  cannot be deleted (`ON DELETE RESTRICT`).
+  cannot be deleted (`ON DELETE RESTRICT`); the app shows a clear message instead of an error.
 - An occurrence has a priority (Baixa, Média, Alta) and a status (Pendente,
-  Em curso, Resolvida), stored as `ENUM` columns and also validated on the server.
+  Em curso, Resolvida), stored as `ENUM` columns. Server-side validation of these two
+  fields will come with the occurrence forms.
 
 ## Security measures
 
 - Passwords stored as bcrypt hashes, never in plain text
 - Parameterized queries everywhere (protection against SQL injection)
-- Server-side validation of every form
+- Server-side validation of the registration and condominium forms
 - Protected pages (`exigirLogin` middleware) and per-user data isolation
+  (every query filters by the logged-in user)
+- Session cookie with `httpOnly`; the session id is regenerated on login and logout
+  (protection against session fixation)
 - Explicit privacy consent at registration, and a privacy policy page
 - Output escaped in the views (protection against XSS)
 
+## Known limitations
+
+This is an academic MVP, so some things are deliberately left out for now:
+
+- No CSRF protection on the forms
+- No rate limiting on the login
+- Sessions are kept in memory (the default store) and the cookie is not `secure`;
+  for production, use a persistent session store and HTTPS
+- Deleting an account needs care: the occurrences of a condominium block its deletion
+  (`RESTRICT`), so the account page must delete the occurrences first, in a transaction
+
 ## Run it locally
 
-1. Install Node.js (LTS) and start MySQL (for example with Laragon).
+1. Install Node.js (LTS) and start MySQL 8 (for example with Laragon).
 2. Import `condotransparente.sql` (phpMyAdmin: Import tab). It creates the
    `condotransparente` database and its tables.
+   **Warning:** the script starts with `DROP DATABASE IF EXISTS`, so it deletes any
+   existing database with that name.
 3. Copy `.env.exemplo` to `.env` and fill in your database settings. Generate a
    session secret with:
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
@@ -62,11 +78,13 @@ Three tables linked by one-to-many relationships:
 ## Project structure
 
 - `app.js`: server setup, middleware and routers
-- `routes/`: `auth.js` (register, login, logout) and `condominios.js`
+- `db.js`: MySQL connection pool
+- `routes/`: `auth.js` (register, login, logout), `condominios.js` and `ocorrencias.js`
 - `middleware/auth.js`: access control (`exigirLogin`)
 - `views/`: EJS pages and partials
-- `public/`: static files (CSS)
+- `public/`: static files (`css/estilos.css` and `js/validacao.js`, the browser-side validation)
 - `condotransparente.sql`: database schema
+- `.env.exemplo`: template for the environment variables
 
 ## Use of AI
 
@@ -78,5 +96,5 @@ I used Claude (Anthropic) as a tutor and code reviewer while building this proje
 - What Claude wrote: for some files, Claude supplied corrected or complete versions
   (for example `routes/condominios.js`, the condominium views and `public/js/validacao.js`),
   and it drafted this README. I reviewed, tested and committed all of it.
-- My responsibility: Made the decisions (data model, validation rules, security
+- My responsibility: I made the decisions (data model, validation rules, security
   measures).
