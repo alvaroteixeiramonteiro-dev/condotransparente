@@ -4,10 +4,9 @@
 
 <h1>Ocorrências</h1>
 
-<%# Bar with the total and the button to create a new occurrence %>
+<%# Bar with the total. The "+ Nova ocorrência" button (/ocorrencias/novo) is added when that route exists. %>
 <div class="barra">
     <span><%= ocorrencias.length %> ocorrência(s) registada(s)</span>
-    <a href="/ocorrencias/novo" class="btn">+ Nova ocorrência</a>
 </div>
 
 <%# The description is long text, so it is shown only on the detail page.

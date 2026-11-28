@@ -13,7 +13,8 @@
                 <% if (utilizador) { %>
                     <a href="/condominios">Condomínios</a>
                     <a href="/ocorrencias">Ocorrências</a>
-                    <a href="/conta">A minha conta</a>
+                    <%# TODO: enable when the account page (GET /conta) exists %>
+                    <%# <a href="/conta">A minha conta</a> %>
                     <span class="utilizador">Olá, <%= utilizador.nome %>!</span>
                     <a href="/logout">Sair</a>
                 <% } else { %>
