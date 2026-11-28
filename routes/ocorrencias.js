@@ -1,5 +1,5 @@
-// Ocurrences router: lists, creates, edits and deletes the ocurrences of the logged-in user's condominiums.
-// The condominiums routes live in routes/condominios.js.
+// Occurrences router: lists (with search and filter) the occurrences of the logged-in user's condominiums.
+// More routes (create, detail, edit, delete) are added here, one commit each.
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
@@ -9,48 +9,49 @@ const router = express.Router();
 // Every route in this file requires a logged-in user
 router.use(exigirLogin);
 
-// Reads the form fields into an object, without spaces at the ends.
-// The owner (id_utilizador) is NOT read here: it always comes from the session.
-function lerOcorrencia(body) {
-    return {
-        titulo: (body.titulo || '').trim(), // || '' avoids an error when the field is missing
-        descricao: (body.descricao || '').trim(),
-    };
-}
+// Allowed values of the estado column. They must match the ENUM in condotransparente.sql exactly.
+// Used to ignore invalid filter values (and later to validate the create and edit forms).
+const ESTADOS = ['Pendente', 'Em curso', 'Resolvida'];
 
-// Returns a list of error messages (empty if the data is valid).
-// The maximums match the column sizes in the database (120 and 200);
-// the minimums (3 and 5) are business rules that avoid meaningless values.
-// Keep them in sync with data-minimo and maxlength in views/condominios/form.ejs.
-
-function validarCondominio(condominio) {
-    const erros = [];
-
-    if (condominio.nome.length < 3 || condominio.nome.length > 120) {
-        erros.push('O nome do condomínio é obrigatório e deve ter entre 3 e 120 caracteres.');
-    }
-
-    if (condominio.morada.length < 5 || condominio.morada.length > 200) {
-        erros.push('A morada é obrigatória e deve ter entre 5 e 200 caracteres.');
-    }
-
-    return erros;
-}
-
-// GET /condominios - list, with the number of occurrences of each condominium
+// GET /ocorrencias - list of occurrences, most recent first.
+// Optional search by title (?q=...) and filter by status (?estado=...), which can be combined.
 router.get('/', async (req, res) => {
-    // LEFT JOIN keeps condominiums that have no occurrences yet (they show 0).
-    // WHERE limits the result to the current user's condominiums (isolation per administrator).
-    // The ? is replaced by the value in the array, so the query is parameterized (no SQL injection).
+    const q = (req.query.q || '').trim();
+    const estado = req.query.estado || '';
+
+    // The WHERE clause is built from fixed pieces written here, joined with AND.
+    // Everything the user types goes ONLY into "valores", never into the SQL text,
+    // so the query stays parameterized (no SQL injection).
+    // An occurrence has no owner of its own: its owner is the owner of its condominium.
+    // So this first condition, always present, isolates the data per administrator.
+    const condicoes = ['c.id_utilizador = ?'];
+    const valores = [req.session.utilizador.id];
+
+    // Search: titles that contain the text, in any position (% before and after)
+    if (q !== '') {
+        condicoes.push('o.titulo LIKE ?');
+        valores.push('%' + q + '%');
+    }
+
+    // Filter: only if the value is one of the allowed statuses (anything else is ignored)
+    if (ESTADOS.includes(estado)) {
+        condicoes.push('o.estado = ?');
+        valores.push(estado);
+    }
+
+    // JOIN links each occurrence to its condominium.
+    // Columns are prefixed (o. / c.) because id_condominio exists in both tables.
     const [ocorrencias] = await db.query(
         `SELECT o.id_ocorrencia, o.titulo, o.prioridade, o.estado, o.data_registo, c.nome AS condominio
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
-         WHERE c.id_utilizador = ?
+         WHERE ${condicoes.join(' AND ')}
          ORDER BY o.data_registo DESC`,
-        [req.session.utilizador.id]
+        valores
     );
-    res.render('ocorrencias/lista', { titulo: 'Ocorrências', ocorrencias });
+
+    // q, estado and estados let the view keep the form filled and build the status list
+    res.render('ocorrencias/lista', { titulo: 'Ocorrências', ocorrencias, q, estado, estados: ESTADOS });
 });
 
 module.exports = router;

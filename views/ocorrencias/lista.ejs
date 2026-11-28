@@ -1,35 +1,60 @@
-<%# List of the logged-in user's occurrences. Rendered by GET /ocorrencias. %>
-<%# Variables from routes/ocorrencias.js: titulo (page title) and ocorrencias (array of rows). %>
+<%# List of the logged-in user's occurrences, with search and filter. Rendered by GET /ocorrencias. %>
+<%# Variables from routes/ocorrencias.js: titulo (page title), ocorrencias (array of rows),
+    q (search text), estado (chosen status) and estados (all the possible statuses). %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Ocorrências</h1>
 
-<%# Bar with the total. The "+ Nova ocorrência" button (/ocorrencias/novo) is added when that route exists. %>
+<%# Bar with the search/filter form and the total.
+    The "+ Nova ocorrência" button (/ocorrencias/novo) is added when that route exists. %>
 <div class="barra">
-    <span><%= ocorrencias.length %> ocorrência(s) registada(s)</span>
+    <%# method="get": the search goes in the address (?q=...&estado=...), so it can be
+        bookmarked or shared. It is read in the route with req.query. %>
+    <form method="get" action="/ocorrencias" class="pesquisa">
+        <%# value keeps the text that was searched; EJS escapes it, so it is safe from XSS %>
+        <input type="search" name="q" placeholder="Pesquisar por título" value="<%= q %>">
+
+        <%# First option has an empty value = no filter. The others come from the ESTADOS list
+            of the route; "selected" marks the one that is currently chosen. %>
+        <select name="estado">
+            <option value="">Todos os estados</option>
+            <% estados.forEach(e => { %>
+                <option value="<%= e %>" <%= e === estado ? 'selected' : '' %>><%= e %></option>
+            <% }) %>
+        </select>
+
+        <button type="submit">Pesquisar</button>
+        <a href="/ocorrencias">Limpar</a> <%# Back to the list without search or filter %>
+    </form>
+    <span><%= ocorrencias.length %> ocorrência(s) encontrada(s)</span>
 </div>
 
-<%# The description is long text, so it is shown only on the detail page.
-    The actions column (detail, edit, delete) is added in the next steps. %>
-<table class="tabela">
-    <tr>
-        <th>Título</th>
-        <th>Condomínio</th>
-        <th>Prioridade</th>
-        <th>Estado</th>
-        <th>Data de registo</th>
-    </tr>
-    <%# One row per occurrence: everything between forEach and }) repeats %>
-    <% ocorrencias.forEach(ocorrencia => { %>
+<%# No results: show a message instead of an empty table %>
+<% if (ocorrencias.length === 0) { %>
+    <p class="vazio">Não foi encontrada nenhuma ocorrência.</p>
+<% } else { %>
+    <%# The description is long text, so it is shown only on the detail page.
+        The actions column (detail, edit, delete) is added in the next steps. %>
+    <table class="tabela">
         <tr>
-            <td><%= ocorrencia.titulo %></td>
-            <td><%= ocorrencia.condominio %></td>
-            <td><%= ocorrencia.prioridade %></td>
-            <td><%= ocorrencia.estado %></td>
-            <%# data_registo arrives as a Date object: format it as dd/mm/yyyy %>
-            <td><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
+            <th>Título</th>
+            <th>Condomínio</th>
+            <th>Prioridade</th>
+            <th>Estado</th>
+            <th>Data de registo</th>
         </tr>
-    <% }) %>
-</table>
+        <%# One row per occurrence: everything between forEach and }) repeats %>
+        <% ocorrencias.forEach(ocorrencia => { %>
+            <tr>
+                <td><%= ocorrencia.titulo %></td>
+                <td><%= ocorrencia.condominio %></td>
+                <td><%= ocorrencia.prioridade %></td>
+                <td><%= ocorrencia.estado %></td>
+                <%# data_registo arrives as a Date object: format it as dd/mm/yyyy %>
+                <td><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
+            </tr>
+        <% }) %>
+    </table>
+<% } %>
 
 <%- include('../partials/rodape') %>
