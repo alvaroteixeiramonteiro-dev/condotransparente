@@ -15,7 +15,8 @@ Work in progress. Implemented so far:
 - [x] Condominiums: list with occurrence count, create, edit and delete (with validation)
 - [x] Occurrences: list
 - [x] Browser-side validation
-- [ ] Occurrences: create, edit, delete, search/filter and detail page
+- [x] Occurrences: search by title and filter by status
+- [ ] Occurrences: create, edit, delete and detail page
 - [ ] Account page and account deletion (GDPR)
 
 ## Tech stack
