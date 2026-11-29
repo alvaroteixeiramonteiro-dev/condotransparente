@@ -1,0 +1,49 @@
+<%# Form to create or edit an occurrence. Rendered by GET /ocorrencias/novo and by POST /ocorrencias/novo when validation fails. %>
+<%# Variables from routes/ocorrencias.js: titulo (page title), acao (where the form is sent), ocorrencia (the field values), condominios, prioridades, estados (lists for the dropdowns) and erros (array). %>
+<%- include('../partials/cabecalho') %>
+<h1><%= titulo %></h1>
+
+<%# Server-side validation errors (empty list = nothing shown) %>
+<%- include('../partials/erros') %>
+
+<%# method="post": the data goes in the request body. action: the route that receives it.
+    id: used by validacao.js. novalidate: our own messages replace the browser's. %>
+<form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+
+    <%# Dropdown of condominiums. Each option sends the id (req.body.id_condominio) and shows the name.
+        "selected" keeps the previous choice after an error. %>
+    <label for="id_condominio">Condomínio</label>
+    <select id="id_condominio" name="id_condominio">
+        <% condominios.forEach(c => { %>
+            <option value="<%= c.id_condominio %>" <%= String(c.id_condominio) === String(ocorrencia.id_condominio) ? 'selected' : '' %>>
+                <%= c.nome %>
+            </option>
+        <% }) %>
+    </select>
+
+    <%# maxlength matches the column size (150); data-minimo is read by validacao.js. %>
+    <label for="titulo">Título</label>
+    <input type="text" id="titulo" name="titulo" maxlength="150" required data-minimo="3" value="<%= ocorrencia.titulo %>">
+
+    <%# Optional. maxlength matches the server limit (2000). Nothing between the tags, or spaces would be saved. %>
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" rows="5" maxlength="2000"><%= ocorrencia.descricao %></textarea>
+
+    <%# Dropdowns built from the lists sent by the route (the same lists the server validates against). %>
+    <label for="prioridade">Prioridade</label>
+    <select id="prioridade" name="prioridade">
+        <% prioridades.forEach(p => { %>
+            <option value="<%= p %>" <%= p === ocorrencia.prioridade ? 'selected' : '' %>><%= p %></option>
+        <% }) %>
+    </select>
+
+    <label for="estado">Estado</label>
+    <select id="estado" name="estado">
+        <% estados.forEach(e => { %>
+            <option value="<%= e %>" <%= e === ocorrencia.estado ? 'selected' : '' %>><%= e %></option>
+        <% }) %>
+    </select>
+
+    <button type="submit">Guardar</button>
+</form>
+<%- include('../partials/rodape') %>

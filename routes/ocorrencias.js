@@ -12,6 +12,7 @@ router.use(exigirLogin);
 // Allowed values of the estado column. They must match the ENUM in condotransparente.sql exactly.
 // Used to ignore invalid filter values (and later to validate the create and edit forms).
 const ESTADOS = ['Pendente', 'Em curso', 'Resolvida'];
+const PRIORIDADES = ['Baixa', 'Média', 'Alta'];
 
 // GET /ocorrencias - list of occurrences, most recent first.
 // Optional search by title (?q=...) and filter by status (?estado=...), which can be combined.
@@ -52,6 +53,122 @@ router.get('/', async (req, res) => {
 
     // q, estado and estados let the view keep the form filled and build the status list
     res.render('ocorrencias/lista', { titulo: 'Ocorrências', ocorrencias, q, estado, estados: ESTADOS });
+});
+
+// Reads the form fields into an object, without spaces at the ends.
+// The owner (id_utilizador) is NOT read here: it always comes from the session.
+function lerOcorrencia(body) {
+    return {
+        id_condominio: (body.id_condominio || '').trim(), // || '' avoids an error when the field is missing
+        titulo: (body.titulo || '').trim(),
+        descricao: (body.descricao || '').trim(),
+        prioridade: (body.prioridade || '').trim(),
+        estado: (body.estado || '').trim(),
+    };
+}
+
+// Returns a list of error messages (empty if the data is valid).
+// It is async because it also checks the database: the chosen condominium must belong
+// to the logged-in user (idUtilizador), otherwise someone could create occurrences
+// in another administrator's condominium by changing the value of the field.
+async function validarOcorrencia(ocorrencia, idUtilizador) {
+    const erros = [];
+
+    // Title: the maximum matches varchar(150); the minimum is a business rule
+    if (ocorrencia.titulo.length < 3 || ocorrencia.titulo.length > 150) {
+        erros.push('O título é obrigatório e deve ter entre 3 e 150 caracteres.');
+    }
+
+    // Description is optional; the limit is a business rule (the column is TEXT)
+    if (ocorrencia.descricao.length > 2000) {
+        erros.push('A descrição não pode ter mais de 2000 caracteres.');
+    }
+
+    // Only the values of the lists are accepted (the form could be edited in the browser)
+    if (!PRIORIDADES.includes(ocorrencia.prioridade)) {
+        erros.push('Escolha uma prioridade da lista.');
+    }
+    if (!ESTADOS.includes(ocorrencia.estado)) {
+        erros.push('Escolha um estado da lista.');
+    }
+
+    // The condominium table holds the owner, so the ownership check queries condominios
+    const [condominios] = await db.query(
+        'SELECT id_condominio FROM condominios WHERE id_condominio = ? AND id_utilizador = ?',
+        [ocorrencia.id_condominio, idUtilizador]
+    );
+    if (condominios.length === 0) {
+        erros.push('Escolha um condomínio da lista.');
+    }
+
+    return erros;
+}
+
+// Returns the condominiums of one administrator (id and name only),
+// to fill the condominium dropdown of the occurrence form.
+// Filtering by id_utilizador guarantees that nobody sees another administrator's condominiums.
+async function listaCondominios(idUtilizador) {
+    const [condominios] = await db.query(
+        'SELECT id_condominio, nome FROM condominios WHERE id_utilizador = ? ORDER BY nome',
+        [idUtilizador]
+    );
+    return condominios;
+}
+
+// GET /ocorrencias/novo: shows the empty form to create an occurrence.
+// This route must stay BEFORE any /:id route, otherwise Express would read "novo" as an id.
+router.get('/novo', async (req, res) => {
+    const condominios = await listaCondominios(req.session.utilizador.id);
+
+    // An occurrence belongs to a condominium: without one there is nothing to choose in the form
+    if (condominios.length === 0) {
+        req.session.msg = 'Crie primeiro um condomínio.';
+        return res.redirect('/condominios');
+    }
+
+    res.render('ocorrencias/form', {
+        titulo: 'Nova ocorrência',
+        acao: '/ocorrencias/novo',
+        // Empty text fields, with the usual defaults pre-selected
+        ocorrencia: { ...lerOcorrencia({}), prioridade: 'Média', estado: 'Pendente' },
+        condominios,
+        prioridades: PRIORIDADES, // lists used by the form to build the <select> options
+        estados: ESTADOS,
+        erros: [],
+    });
+});
+
+// POST /ocorrencias/novo: validates the form and creates the occurrence.
+// It must also stay BEFORE any /:id route.
+router.post('/novo', async (req, res) => {
+    // 1. Read what the user typed (the owner is never read from the form)
+    const ocorrencia = lerOcorrencia(req.body);
+
+    // 2. Validate (async: it also checks that the condominium belongs to the logged-in user)
+    const erros = await validarOcorrencia(ocorrencia, req.session.utilizador.id);
+
+    // 3. Valid data: insert, show a message and go back to the list (Post/Redirect/Get).
+    // id_ocorrencia (AUTO_INCREMENT) and data_registo (default value) are filled by the database.
+    if (erros.length === 0) {
+        await db.query(
+            'INSERT INTO ocorrencias (id_condominio, titulo, descricao, prioridade, estado) VALUES (?, ?, ?, ?, ?)',
+            [ocorrencia.id_condominio, ocorrencia.titulo, ocorrencia.descricao, ocorrencia.prioridade, ocorrencia.estado]
+        );
+        req.session.msg = 'Ocorrência criada.';
+        return res.redirect('/ocorrencias');
+    }
+
+    // 4. Invalid data: show the form again with the errors and what the user typed.
+    // Everything the form needs must be sent again, because the page is built from scratch.
+    res.render('ocorrencias/form', {
+        titulo: 'Nova ocorrência',
+        acao: '/ocorrencias/novo',
+        ocorrencia, // the typed values, so the user does not lose them
+        condominios: await listaCondominios(req.session.utilizador.id),
+        prioridades: PRIORIDADES,
+        estados: ESTADOS,
+        erros,
+    });
 });
 
 module.exports = router;

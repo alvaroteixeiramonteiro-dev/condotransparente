@@ -5,9 +5,11 @@
 
 <h1>Ocorrências</h1>
 
-<%# Bar with the search/filter form and the total.
-    The "+ Nova ocorrência" button (/ocorrencias/novo) is added when that route exists. %>
+<%# Bar with the "new" button, the search/filter form and the total. %>
 <div class="barra">
+    <%# Link to the create form (GET /ocorrencias/novo) %>
+    <a href="/ocorrencias/novo" class="btn">+ Nova ocorrência</a>
+
     <%# method="get": the search goes in the address (?q=...&estado=...), so it can be
         bookmarked or shared. It is read in the route with req.query. %>
     <form method="get" action="/ocorrencias" class="pesquisa">
