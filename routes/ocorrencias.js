@@ -171,4 +171,27 @@ router.post('/novo', async (req, res) => {
     });
 });
 
+// GET /ocorrencias/:id: detail page of one occurrence.
+router.get('/:id', async (req, res) => {
+    // An occurrence has no owner of its own: its owner is the owner of its condominium.
+    // "AND c.id_utilizador = ?" stops an administrator from opening another one's occurrence
+    // just by changing the number in the address.
+    const [linhas] = await db.query(
+        `SELECT o.id_ocorrencia, o.titulo, o.descricao, o.prioridade, o.estado, o.data_registo,
+                c.nome AS condominio
+         FROM ocorrencias o
+         JOIN condominios c ON c.id_condominio = o.id_condominio
+         WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
+        [req.params.id, req.session.utilizador.id]
+    );
+
+    // No row: it does not exist OR it belongs to someone else (same answer for both cases)
+    if (linhas.length === 0) {
+        req.session.msg = 'Essa ocorrência não existe.';
+        return res.redirect('/ocorrencias');
+    }
+
+    res.render('ocorrencias/ver', { titulo: linhas[0].titulo, ocorrencia: linhas[0] });
+});
+
 module.exports = router;

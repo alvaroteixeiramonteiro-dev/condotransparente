@@ -1,0 +1,30 @@
+<%# Detail page of one occurrence. Rendered by GET /ocorrencias/:id. %>
+<%# Variables from routes/ocorrencias.js: titulo (page title) and ocorrencia (one row: titulo, descricao, prioridade, estado, data_registo, condominio). %>
+<%- include('../partials/cabecalho') %>
+
+<h1><%= ocorrencia.titulo %></h1>
+
+<%# "ficha" is the card that holds the data (see estilos.css, section 10). %>
+<section class="ficha">
+    <%# <dl> = list of term (dt) and description (dd) pairs. %>
+    <dl>
+        <dt>Condomínio</dt>
+        <dd><%= ocorrencia.condominio %></dd>
+        <%# data-valor lets the CSS choose the badge color from the value itself %>
+        <dt>Prioridade</dt>
+        <dd><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></dd>
+        <dt>Estado</dt>
+        <dd><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></dd>
+        <dt>Data de registo</dt>
+        <dd><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></dd>
+        <dt>Descrição</dt>
+        <%# No spaces inside the tags: pre-wrap would show them %>
+        <dd class="descricao"><%= ocorrencia.descricao || '—' %></dd>
+    </dl>
+
+    <div class="acoes">
+        <a href="/ocorrencias" class="btn">Voltar</a>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>
