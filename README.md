@@ -18,7 +18,8 @@ Work in progress. Implemented so far:
 - [x] Occurrences: search by title and filter by status
 - [x] Occurrences: create
 - [x] Occurrences: detail page
-- [ ] Occurrences: edit and delete
+- [x] Occurrences: edit
+- [ ] Occurrences: delete
 - [ ] Account page and account deletion (GDPR)
 
 ## Tech stack
