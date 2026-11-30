@@ -122,7 +122,7 @@ router.get('/novo', async (req, res) => {
 
     // An occurrence belongs to a condominium: without one there is nothing to choose in the form
     if (condominios.length === 0) {
-        req.session.msg = 'Crie primeiro um condomínio.';
+        req.session.msg = { tipo: 'erro', texto: 'Crie primeiro um condomínio.' };
         return res.redirect('/condominios');
     }
 
@@ -154,7 +154,7 @@ router.post('/novo', async (req, res) => {
             'INSERT INTO ocorrencias (id_condominio, titulo, descricao, prioridade, estado) VALUES (?, ?, ?, ?, ?)',
             [ocorrencia.id_condominio, ocorrencia.titulo, ocorrencia.descricao, ocorrencia.prioridade, ocorrencia.estado]
         );
-        req.session.msg = 'Ocorrência criada.';
+        req.session.msg = { tipo: 'sucesso', texto: 'Ocorrência criada.' };
         return res.redirect('/ocorrencias');
     }
 
@@ -187,11 +187,83 @@ router.get('/:id', async (req, res) => {
 
     // No row: it does not exist OR it belongs to someone else (same answer for both cases)
     if (linhas.length === 0) {
-        req.session.msg = 'Essa ocorrência não existe.';
+        req.session.msg = { tipo: 'erro', texto: 'Essa ocorrência não existe.' };
         return res.redirect('/ocorrencias');
     }
 
     res.render('ocorrencias/ver', { titulo: linhas[0].titulo, ocorrencia: linhas[0] });
+});
+
+// GET /ocorrencias/:id/editar - show the form filled with the ocurrences data
+router.get('/:id/editar', async (req, res) => {
+    
+    const [linhas] = await db.query(
+        `SELECT o.id_condominio, o.titulo, o.descricao, o.prioridade, o.estado FROM ocorrencias o
+        JOIN condominios c ON c.id_condominio = o.id_condominio
+        WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
+        [req.params.id, req.session.utilizador.id]
+    );
+
+    // No row: it does not exist OR it belongs to someone else (same answer for both cases)
+    if (linhas.length === 0) {
+        req.session.msg = { tipo: 'erro', texto: 'Essa ocorrência não existe.' };
+        return res.redirect('/ocorrencias');
+    }
+
+    res.render('ocorrencias/form', {
+        titulo: 'Editar ocorrência',
+        acao: '/ocorrencias/' + req.params.id + '/editar', // the same form is used to create and to edit
+        ocorrencia: linhas[0],
+        condominios: await listaCondominios(req.session.utilizador.id),
+        prioridades: PRIORIDADES,
+        estados: ESTADOS,
+        erros: [],
+    });
+});
+
+// POST /ocorrencias/:id/editar - validate and save the changes
+router.post('/:id/editar', async (req, res) => {
+    const ocorrencia = lerOcorrencia(req.body);
+    const erros = await validarOcorrencia(ocorrencia, req.session.utilizador.id);
+
+    // Invalid data: show the form again, keeping what was typed (early return)
+    if (erros.length > 0) {
+        return res.render('ocorrencias/form', {
+            titulo: 'Editar ocorrência',
+            acao: `/ocorrencias/${req.params.id}/editar`,
+            ocorrencia, // the typed values, so the user does not lose them
+            condominios: await listaCondominios(req.session.utilizador.id),
+            prioridades: PRIORIDADES,
+            estados: ESTADOS,
+            erros,
+        });
+    }
+
+    // The values follow the order of the ? placeholders.
+    // An occurrence has no owner of its own, so the JOIN looks at its CURRENT condominium
+    // and "c.id_utilizador = ?" makes sure that condominium belongs to the logged-in user.
+    // The NEW condominium (SET o.id_condominio) was already checked by validarOcorrencia.
+    const [resultado] = await db.query(
+        `UPDATE ocorrencias o
+         JOIN condominios c ON c.id_condominio = o.id_condominio
+         SET o.id_condominio = ?, o.titulo = ?, o.descricao = ?, o.prioridade = ?, o.estado = ?
+         WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
+        [
+            ocorrencia.id_condominio, ocorrencia.titulo, ocorrencia.descricao,
+            ocorrencia.prioridade, ocorrencia.estado,
+            req.params.id, req.session.utilizador.id,
+        ]
+    );
+
+    // No row matched: it does not exist or it is not the user's
+    if (resultado.affectedRows === 0) {
+        req.session.msg = { tipo: 'erro', texto: 'Essa ocorrência não existe.' };
+        return res.redirect('/ocorrencias');
+    }
+
+    // Post/Redirect/Get, as in the create route
+    req.session.msg = { tipo: 'sucesso', texto: 'Ocorrência atualizada.' };
+    res.redirect('/ocorrencias/' + req.params.id);
 });
 
 module.exports = router;
