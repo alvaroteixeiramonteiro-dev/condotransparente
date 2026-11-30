@@ -17,7 +17,8 @@ Work in progress. Implemented so far:
 - [x] Browser-side validation
 - [x] Occurrences: search by title and filter by status
 - [x] Occurrences: create
-- [ ] Occurrences: edit, delete and detail page
+- [x] Occurrences: detail page
+- [ ] Occurrences: edit and delete
 - [ ] Account page and account deletion (GDPR)
 
 ## Tech stack
