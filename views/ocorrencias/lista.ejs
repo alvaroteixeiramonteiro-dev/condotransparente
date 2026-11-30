@@ -48,10 +48,10 @@
         <%# One row per occurrence: everything between forEach and }) repeats %>
         <% ocorrencias.forEach(ocorrencia => { %>
             <tr>
-                <td><%= ocorrencia.titulo %></td>
+                <td><a href="/ocorrencias/<%= ocorrencia.id_ocorrencia %>"><%= ocorrencia.titulo %></a></td>
                 <td><%= ocorrencia.condominio %></td>
-                <td><%= ocorrencia.prioridade %></td>
-                <td><%= ocorrencia.estado %></td>
+                <td><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></td>
+                <td><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></td>
                 <%# data_registo arrives as a Date object: format it as dd/mm/yyyy %>
                 <td><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
             </tr>

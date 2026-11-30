@@ -381,3 +381,89 @@ button.perigo:hover,
 .pesquisa input {
     min-width: 220px;
 }
+
+/* 10. Occurrence detail card and badges */
+
+/* Card around the occurrence data */
+.ficha {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 1.5rem;
+    max-width: 640px;
+}
+
+/* <dl> as a two-column grid: label on the left, value on the right */
+.ficha dl {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 0.9rem 1rem;
+    margin: 0 0 1.5rem;
+}
+
+.ficha dt {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding-top: 0.15rem;
+}
+
+.ficha dd {
+    margin: 0;
+}
+
+/* Keeps the line breaks typed in the description textarea */
+.ficha .descricao {
+    white-space: pre-wrap;
+}
+
+/* Badge used for priority and status (detail page and list).
+   The base look is the neutral one (Pendente); data-valor selects the colors of the others. */
+.etiqueta {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--borda);
+    background: #ECEFF2;
+    color: #3F4D5A;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.etiqueta[data-valor="Alta"] {
+    background: var(--erro-fundo);
+    color: var(--erro-texto);
+    border-color: var(--erro-borda);
+}
+
+.etiqueta[data-valor="Média"] {
+    background: #FFF4DB;
+    color: #7A4F00;
+    border-color: #F0D9A0;
+}
+
+.etiqueta[data-valor="Baixa"],
+.etiqueta[data-valor="Resolvida"] {
+    background: var(--sucesso-fundo);
+    color: var(--sucesso-texto);
+    border-color: var(--sucesso-borda);
+}
+
+.etiqueta[data-valor="Em curso"] {
+    background: #E1EEF7;
+    color: var(--cor-principal-escura);
+    border-color: #B7D3E6;
+}
+
+/* Small screens: label above the value */
+@media (max-width: 600px) {
+    .ficha dl {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+    .ficha dd {
+        margin-bottom: 0.8rem;
+    }
+}
