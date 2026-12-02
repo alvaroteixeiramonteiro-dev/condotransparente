@@ -9,6 +9,8 @@ const router = express.Router();
 // Every route in this file requires a logged-in user
 router.use(exigirLogin);
 
+const bcrypt = require('bcryptjs'); // Password hashing (bcrypt algorithm, pure JavaScript)
+
 // GET /conta - account page: the personal data stored and how many records the user has.
 // There is no id in the address: the user always comes from the session.
 router.get('/', async (req, res) => {
@@ -37,6 +39,63 @@ router.get('/', async (req, res) => {
 
     // Both queries return a list of rows, and each has exactly one: that is why [0]
     res.render('conta', { titulo: 'A minha conta', conta: linhas[0], totais: totais[0] });
+});
+
+// POST /conta/apagar - delete the account and ALL its data (right to erasure, GDPR).
+// The password is asked again, so a mistaken click (or someone using an unlocked computer)
+// cannot delete everything.
+router.post('/apagar', async (req, res, next) => {
+    // The password is NOT trimmed: spaces are part of it. "|| ''" avoids errors if it is missing.
+    const password = req.body.password || '';
+
+    // 1. The stored hash of the logged-in user
+    const [linhas] = await db.query(
+        'SELECT password_hash FROM utilizadores WHERE id_utilizador = ?',
+        [req.session.utilizador.id]
+    );
+
+    // No row: the account no longer exists
+    if (linhas.length === 0) {
+        req.session.msg = { tipo: 'erro', texto: 'A conta já não existe.' };
+        return res.redirect('/logout');
+    }
+
+    // 2. Compare the typed password with the hash. With await there is no callback, and the
+    // "return" really stops THIS route, so a wrong password never reaches the delete.
+    const igual = await bcrypt.compare(password, linhas[0].password_hash);
+    if (!igual) {
+        req.session.msg = { tipo: 'erro', texto: 'A password está incorreta. A conta não foi apagada.' };
+        return res.redirect('/conta');
+    }
+
+    // 3. Delete in a transaction: either everything is deleted or nothing is.
+    // Two queries are needed: the occurrences (RESTRICT) must go before the user.
+    const ligacao = await db.getConnection(); // one dedicated connection: a transaction lives in one
+    try {
+        await ligacao.beginTransaction();
+        // 1st: the occurrences (RESTRICT would block the next step)
+        await ligacao.query(
+            `DELETE o FROM ocorrencias o
+             JOIN condominios c ON c.id_condominio = o.id_condominio
+             WHERE c.id_utilizador = ?`,
+            [req.session.utilizador.id]
+        );
+        // 2nd: the user (the condominiums go with it, because of ON DELETE CASCADE)
+        await ligacao.query('DELETE FROM utilizadores WHERE id_utilizador = ?', [req.session.utilizador.id]);
+        await ligacao.commit(); // everything worked: make it permanent
+    } catch (err) {
+        await ligacao.rollback(); // something failed: undo everything
+        throw err; // Express 5 sends it to the 500 handler
+    } finally {
+        ligacao.release(); // ALWAYS give the connection back to the pool
+    }
+
+    // 4. Throw away the old session and start an empty one, which only carries the message
+    req.session.regenerate((err) => {
+        if (err) return next(err);
+        req.session.msg = { tipo: 'sucesso', texto: 'A conta foi apagada. Os seus dados foram removidos.' };
+        res.redirect('/');
+    });
 });
 
 module.exports = router;
