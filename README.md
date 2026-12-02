@@ -3,8 +3,8 @@
 Web app for logging and tracking maintenance issues in condominium common areas.
 Academic MVP built for the UC00615 course (CINEL) with Node.js, Express, EJS and MySQL.
 
-Each administrator registers, adds their own condominiums and (soon) logs occurrences
-for them. Data is isolated per administrator: nobody can see another user's records.
+Each administrator registers, adds their own condominiums and logs, searches and edits
+occurrences for them. Data is isolated per administrator: nobody can see another user's records.
 
 ## Status
 
@@ -39,16 +39,17 @@ Three tables linked by one-to-many relationships:
 - A condominium has many occurrences. A condominium that still has occurrences
   cannot be deleted (`ON DELETE RESTRICT`); the app shows a clear message instead of an error.
 - An occurrence has a priority (Baixa, Média, Alta) and a status (Pendente,
-  Em curso, Resolvida), stored as `ENUM` columns. Server-side validation of these two
-  fields will come with the occurrence forms.
+  Em curso, Resolvida), stored as `ENUM` columns and also validated on the server
+  (only the values of the lists are accepted).
 
 ## Security measures
 
 - Passwords stored as bcrypt hashes, never in plain text
 - Parameterized queries everywhere (protection against SQL injection)
-- Server-side validation of the registration and condominium forms
+- Server-side validation of the registration, condominium and occurrence forms
 - Protected pages (`exigirLogin` middleware) and per-user data isolation
-  (every query filters by the logged-in user)
+  (every query filters by the logged-in user). Creating or editing an occurrence also
+  checks that the chosen condominium belongs to the logged-in user
 - Session cookie with `httpOnly`; the session id is regenerated on login and logout
   (protection against session fixation)
 - Explicit privacy consent at registration, and a privacy policy page
@@ -100,5 +101,5 @@ I used Claude (Anthropic) as a tutor and code reviewer while building this proje
 - What Claude wrote: for some files, Claude supplied corrected or complete versions
   (for example `routes/condominios.js`, the condominium views and `public/js/validacao.js`),
   and it drafted this README. I reviewed, tested and committed all of it.
-- My responsibility: I made the decisions (data model, validation rules, security
+- I made all the decisions regarding the structure of this project (data model, validation rules, security
   measures).
