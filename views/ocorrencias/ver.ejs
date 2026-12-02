@@ -25,6 +25,11 @@
     <div class="acoes">
         <a href="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/editar" class="btn">Editar</a>
         <a href="/ocorrencias" class="btn">Voltar</a>
+            <%# Delete changes data, so it is a POST form (never a link), with a confirmation %>
+            <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/apagar"
+                onsubmit="return confirm('Apagar esta ocorrência?');">
+                <button type="submit" class="perigo">Apagar</button>
+            </form>
     </div>
 </section>
 

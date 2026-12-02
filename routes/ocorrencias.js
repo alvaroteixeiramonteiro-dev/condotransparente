@@ -265,4 +265,26 @@ router.post('/:id/editar', async (req, res) => {
     res.redirect('/ocorrencias/' + req.params.id);
 });
 
+// POST /ocorrencias/:id/apagar - delete an occurrence (POST, never GET: a link must not change data)
+router.post('/:id/apagar', async (req, res) => {
+    // An occurrence has no owner of its own, so the owner is checked through its condominium.
+    // "DELETE o" says that rows are deleted from ocorrencias only (not from condominios).
+    const [resultado] = await db.query(
+        `DELETE o FROM ocorrencias o
+        JOIN condominios c on c.id_condominio = o.id_condominio
+        WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
+        [req.params.id, req.session.utilizador.id]
+    );
+
+    // No row matched: it does not exist (any more) or it is not the user's
+    if (resultado.affectedRows === 0) {
+        req.session.msg = { tipo: 'erro', texto: 'Essa ocorrência não existe.' };
+    } else {
+        req.session.msg = { tipo: 'sucesso', texto: 'Ocorrência apagada.' };
+    }
+    
+    // Post/Redirect/Get: back to the list (the detail page no longer exists)
+    res.redirect('/ocorrencias');
+});
+
 module.exports = router;
