@@ -286,32 +286,7 @@ button.perigo:hover,
     color: #FFFFFF;
 }
 
-/* 9. Small screens */
-@media (max-width: 600px) {
-    .topo {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 0.9rem 1rem;
-    }
-
-    .topo nav {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.5rem;
-    }
-
-    main {
-        padding: 1rem;
-    }
-
-    .formulario {
-        max-width: none;
-        padding: 1rem;
-    }
-}
-
 /* 9. Lists and tables */
-
 /* Bar above a list: count on the left, "New" button on the right */
 .barra {
     display: flex;
@@ -457,12 +432,37 @@ button.perigo:hover,
     border-color: #B7D3E6;
 }
 
-/* Small screens: label above the value */
+/* 11. Small screens
+   All the rules for narrow screens stay together, at the end of the file, so that
+   they come after (and override) the rules above. */
 @media (max-width: 600px) {
+    .topo {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.9rem 1rem;
+    }
+
+    .topo nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    main {
+        padding: 1rem;
+    }
+
+    .formulario {
+        max-width: none;
+        padding: 1rem;
+    }
+
+    /* Detail card: label above the value */
     .ficha dl {
         grid-template-columns: 1fr;
         gap: 0.2rem;
     }
+
     .ficha dd {
         margin-bottom: 0.8rem;
     }
