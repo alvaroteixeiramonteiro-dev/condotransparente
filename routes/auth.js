@@ -100,7 +100,7 @@ router.post('/login', async (req, res, next) => {
         if (err) return next(err);
         req.session.utilizador = { id: utilizador.id_utilizador, nome: utilizador.nome };
         req.session.msg = { tipo: 'sucesso', texto: `Sessão iniciada. Bem-vindo, ${utilizador.nome}!` };
-        res.redirect('/condominios'); // The home page has buttons to the occurrences and condominiums
+        res.redirect('/condominios'); // Straight to the main working page
     });
 });
  
