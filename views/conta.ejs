@@ -1,0 +1,29 @@
+<%# Account page: the personal data the application keeps about the user. Rendered by GET /conta. %>
+<%# Variables from routes/conta.js: titulo (page title), conta (nome, email, consentimento_em, criado_em) and totais (condominios, ocorrencias). %>
+<%# Note: "utilizador" (used by the header) is the session user; the data stored in the database is in "conta". %>
+<%- include('partials/cabecalho') %>
+
+<h1>A minha conta</h1>
+
+<section class="ficha">
+    <dl>
+        <dt>Nome</dt>
+        <dd><%= conta.nome %></dd>
+        <dt>Email</dt>
+        <dd><%= conta.email %></dd>
+        <dt>Consentimento dado em</dt>
+        <dd><%= conta.consentimento_em.toLocaleString('pt-PT') %></dd>
+        <dt>Conta criada em</dt>
+        <dd><%= conta.criado_em.toLocaleString('pt-PT') %></dd>
+        <dt>Condomínios</dt>
+        <dd><%= totais.condominios %></dd>
+        <dt>Ocorrências</dt>
+        <dd><%= totais.ocorrencias %></dd>
+    </dl>
+
+    <div class="acoes">
+        <a href="/" class="btn">Voltar</a>
+    </div>
+</section>
+
+<%- include('partials/rodape') %>
