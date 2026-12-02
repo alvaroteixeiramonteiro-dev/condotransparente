@@ -1,5 +1,5 @@
 // Occurrences router: lists (with search and filter) the occurrences of the logged-in user's condominiums.
-// More routes (create, detail, edit, delete) are added here, one commit each.
+// More routes (delete) are added here, one commit each.
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
@@ -10,7 +10,7 @@ const router = express.Router();
 router.use(exigirLogin);
 
 // Allowed values of the estado column. They must match the ENUM in condotransparente.sql exactly.
-// Used to ignore invalid filter values (and later to validate the create and edit forms).
+// Used to ignore invalid filter values and to validate the create and edit forms.
 const ESTADOS = ['Pendente', 'Em curso', 'Resolvida'];
 const PRIORIDADES = ['Baixa', 'Média', 'Alta'];
 
@@ -194,9 +194,8 @@ router.get('/:id', async (req, res) => {
     res.render('ocorrencias/ver', { titulo: linhas[0].titulo, ocorrencia: linhas[0] });
 });
 
-// GET /ocorrencias/:id/editar - show the form filled with the ocurrences data
+// GET /ocorrencias/:id/editar - show the form filled with the occurrence's data
 router.get('/:id/editar', async (req, res) => {
-    
     const [linhas] = await db.query(
         `SELECT o.id_condominio, o.titulo, o.descricao, o.prioridade, o.estado FROM ocorrencias o
         JOIN condominios c ON c.id_condominio = o.id_condominio
