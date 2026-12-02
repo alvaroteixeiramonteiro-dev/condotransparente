@@ -21,7 +21,7 @@ Work in progress. Implemented so far:
 - [x] Occurrences: edit
 - [x] Occurrences: delete
 - [x] Account page
-- [ ] Account deletion (GDPR)
+- [x] Account deletion (GDPR)
 
 ## Tech stack
 
@@ -55,6 +55,7 @@ Three tables linked by one-to-many relationships:
   (protection against session fixation)
 - Explicit privacy consent at registration, and a privacy policy page
 - Output escaped in the views (protection against XSS)
+- Account deletion asks for the password again and runs in a single transaction (all or nothing)
 
 ## Known limitations
 
@@ -64,8 +65,6 @@ This is an academic MVP, so some things are deliberately left out for now:
 - No rate limiting on the login
 - Sessions are kept in memory (the default store) and the cookie is not `secure`;
   for production, use a persistent session store and HTTPS
-- Deleting an account needs care: the occurrences of a condominium block its deletion
-  (`RESTRICT`), so the account page must delete the occurrences first, in a transaction
 
 ## Run it locally
 
