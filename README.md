@@ -20,7 +20,8 @@ Work in progress. Implemented so far:
 - [x] Occurrences: detail page
 - [x] Occurrences: edit
 - [x] Occurrences: delete
-- [ ] Account page and account deletion (GDPR)
+- [x] Account page
+- [ ] Account deletion (GDPR)
 
 ## Tech stack
 
