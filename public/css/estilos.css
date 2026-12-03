@@ -101,6 +101,19 @@ a:hover {
     outline-color: #FFFFFF;
 }
 
+/* Text that is only for screen readers (table captions, empty headings) */
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* 3. Header and navigation: white bar with a bottom border. Left: logo and greeting.
    Right: links; the link of the current section is underlined (aria-current="page"). */
 .topo {
@@ -406,25 +419,52 @@ button.perigo:hover,
     align-items: flex-end;
 }
 
-/* Simple table */
-.tabela {
-    width: 100%;
-    border-collapse: collapse;
+/* Table card: the wrapper draws the border and the rounded corners (a table with
+   border-collapse ignores border-radius) and scrolls sideways if it gets too wide */
+.tabela-cartao {
     background: var(--superficie);
     border: 1px solid var(--borda);
     border-radius: var(--raio);
+    overflow-x: auto;
+}
+
+.tabela {
+    width: 100%;
+    border-collapse: collapse;
 }
 
 .tabela th,
 .tabela td {
     text-align: left;
-    padding: 10px 12px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--borda);
 }
 
 .tabela th {
     background: var(--secundario-hover);
     color: var(--texto);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tabela tbody tr:hover {
+    background: var(--fundo);
+}
+
+/* Numbers and dates: digits of equal width, so the columns line up */
+.tabela .numero {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabela .data {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* Edit link and delete form side by side */
@@ -638,5 +678,60 @@ button.perigo:hover,
     .rodape {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    /* Tables: each row becomes a small card. The heading row is hidden only visually
+       (screen readers still read it) and each cell shows its column name (data-label). */
+    .tabela-cartao {
+        background: none;
+        border: 0;
+        overflow-x: visible;
+    }
+
+    .tabela,
+    .tabela tbody,
+    .tabela tr,
+    .tabela td {
+        display: block;
+    }
+
+    .tabela thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
+    .tabela tbody tr {
+        margin-bottom: 1rem;
+        background: var(--superficie);
+        border: 1px solid var(--borda);
+        border-radius: var(--raio);
+    }
+
+    .tabela td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 10px 14px;
+        text-align: right;
+    }
+
+    .tabela tbody tr:last-child td {
+        border-bottom: 1px solid var(--borda);
+    }
+
+    .tabela tbody tr td:last-child {
+        border-bottom: 0;
+    }
+
+    .tabela td[data-label]::before {
+        content: attr(data-label);
+        color: var(--texto-suave);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: left;
     }
 }

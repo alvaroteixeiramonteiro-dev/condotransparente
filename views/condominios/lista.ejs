@@ -10,19 +10,27 @@
     <a href="/condominios/novo" class="btn">+ Novo condomínio</a>
 </div>
 
+<%# The wrapper gives the table its card look and scrolls it sideways if needed.
+    The caption is only for screen readers; scope="col" ties each cell to its column heading. %>
+<div class="tabela-cartao">
 <table class="tabela">
-    <tr>
-        <th>Nome</th>
-        <th>Morada</th>
-        <th>Ocorrências</th>
-        <th></th> <%# Empty heading: this column holds the action buttons (edit and delete) %>
-    </tr>
-    <%# One row per condominium: everything between forEach and }) repeats %>
+    <caption class="so-leitor">Lista de condomínios</caption>
+    <thead>
+        <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Morada</th>
+            <th scope="col" class="numero">Ocorrências</th>
+            <th scope="col"><span class="so-leitor">Ações</span></th> <%# This column holds the action buttons; the heading is read by screen readers only %>
+        </tr>
+    </thead>
+    <tbody>
+    <%# One row per condominium: everything between forEach and }) repeats.
+        data-label is the column name shown inside each card on narrow screens. %>
     <% condominios.forEach(condominio => { %>
         <tr>
-            <td><%= condominio.nome %></td>
-            <td><%= condominio.morada %></td>
-            <td><%= condominio.total_ocorrencias %></td>
+            <td data-label="Nome"><%= condominio.nome %></td>
+            <td data-label="Morada"><%= condominio.morada %></td>
+            <td data-label="Ocorrências" class="numero"><%= condominio.total_ocorrencias %></td>
             <%# Actions column: the id in the address tells the server which condominium to change.
                 The server also checks that it belongs to the logged-in user. %>
             <td>
@@ -38,6 +46,8 @@
             </td>
         </tr>
     <% }) %>
+    </tbody>
 </table>
+</div>
 
 <%- include('../partials/rodape') %>

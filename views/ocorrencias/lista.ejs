@@ -44,26 +44,34 @@
 <% } else { %>
     <%# The description is long text, so it is shown only on the detail page.
         The actions column (detail, edit, delete) is added in the next steps. %>
+    <div class="tabela-cartao">
     <table class="tabela">
-        <tr>
-            <th>Título</th>
-            <th>Condomínio</th>
-            <th>Prioridade</th>
-            <th>Estado</th>
-            <th>Data de registo</th>
-        </tr>
-        <%# One row per occurrence: everything between forEach and }) repeats %>
+        <caption class="so-leitor">Lista de ocorrências</caption>
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Condomínio</th>
+                <th scope="col">Prioridade</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Data de registo</th>
+            </tr>
+        </thead>
+        <tbody>
+        <%# One row per occurrence: everything between forEach and }) repeats.
+            data-label is the column name shown inside each card on narrow screens. %>
         <% ocorrencias.forEach(ocorrencia => { %>
             <tr>
-                <td><a href="/ocorrencias/<%= ocorrencia.id_ocorrencia %>"><%= ocorrencia.titulo %></a></td>
-                <td><%= ocorrencia.condominio %></td>
-                <td><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></td>
-                <td><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></td>
+                <td data-label="Título"><a href="/ocorrencias/<%= ocorrencia.id_ocorrencia %>"><%= ocorrencia.titulo %></a></td>
+                <td data-label="Condomínio"><%= ocorrencia.condominio %></td>
+                <td data-label="Prioridade"><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></td>
+                <td data-label="Estado"><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></td>
                 <%# data_registo arrives as a Date object: format it as dd/mm/yyyy %>
-                <td><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
+                <td data-label="Data de registo" class="data"><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
             </tr>
         <% }) %>
+        </tbody>
     </table>
+    </div>
 <% } %>
 
 <%- include('../partials/rodape') %>
