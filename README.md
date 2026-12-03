@@ -22,6 +22,7 @@ Work in progress. Implemented so far:
 - [x] Occurrences: delete
 - [x] Account page
 - [x] Account deletion (GDPR)
+- [x] UI/UX and accessibility pass (design tokens, WCAG AA contrast, keyboard focus, responsive tables)
 
 ## Tech stack
 
@@ -29,6 +30,22 @@ Work in progress. Implemented so far:
 - EJS templates, HTML, CSS and plain JavaScript
 - MySQL 8 (mysql2 with a connection pool)
 - bcryptjs (password hashing) and express-session (sessions)
+
+## Design and accessibility
+
+- Design tokens (CSS variables) in `public/css/estilos.css`: colors, radius and shadows are
+  defined once and reused everywhere
+- Colors follow WCAG 2.1 AA: text has at least 4.5:1 contrast and form field borders at least 3:1
+- Status and priority badges use an icon and text, so color is never the only signal
+- Keyboard: visible focus on every control (`:focus-visible`), logical tab order and
+  `<nav>`/`<main>` landmarks; the current page is marked with `aria-current`
+- Forms: visible labels, `autocomplete` hints and validation errors linked to their fields
+  (`aria-invalid`, `aria-describedby`, `role="alert"`)
+- Tables have a caption and `scope="col"` headings; on screens up to 600px wide each row
+  becomes a card
+- Responsive layout, tested down to 360px wide
+- System font stack, no external fonts or CDNs: no visitor data is sent to third parties
+- Checked with axe-core on every page (desktop and 360px) and by navigating with the keyboard only
 
 ## Data model
 
@@ -87,11 +104,9 @@ This is an academic MVP, so some things are deliberately left out for now:
 
 - `app.js`: server setup, middleware and routers
 - `db.js`: MySQL connection pool
-- `routes/`: `auth.js` (register, login, logout), `condominios.js` and `ocorrencias.js`
 - `middleware/auth.js`: access control (`exigirLogin`)
 - `views/`: EJS pages and partials
 - `public/`: static files (`css/estilos.css` and `js/validacao.js`, the browser-side validation)
-- `condotransparente.sql`: database schema
 - `.env.exemplo`: template for the environment variables
 - `routes/`: `auth.js` (register, login, logout), `condominios.js`, `ocorrencias.js` and `conta.js` (account page and account deletion)
 - `condotransparente.sql`: database script (schema and demo data)
