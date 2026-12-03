@@ -96,50 +96,104 @@ a:hover {
     outline-offset: 2px;
 }
 
-/* The blue ring would be invisible on the dark header and footer: use white there */
-.topo :focus-visible,
+/* The blue ring would be invisible on the dark footer: use white there */
 .rodape :focus-visible {
     outline-color: #FFFFFF;
 }
 
-/* 3. Header and navigation */
+/* 3. Header and navigation: white bar with a bottom border. Left: logo and greeting.
+   Right: links; the link of the current section is underlined (aria-current="page"). */
 .topo {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 0.9rem 1.5rem;
-    background: var(--cor-principal);
+    gap: 0 1.5rem;
+    padding: 0 1.5rem;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borda);
+    box-shadow: var(--sombra-sm);
 }
 
-.topo a {
-    color: #FFFFFF;
-    text-decoration: none;
-}
-
-.topo a:hover {
-    text-decoration: underline;
+.topo-marca {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    padding: 0.6rem 0;
 }
 
 .logo {
     font-size: 1.3rem;
     font-weight: 700;
+    color: var(--cor-principal);
+    text-decoration: none;
+}
+
+.utilizador {
+    color: var(--texto-suave);
+    font-size: 0.95rem;
 }
 
 .topo nav {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
+    align-items: stretch;
+    gap: 0.25rem;
 }
 
-.utilizador {
-    color: var(--topo-utilizador);
-    font-size: 0.95rem;
+/* Same top and bottom border keeps the text centered; only the bottom one is colored */
+.topo nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0 0.9rem;
+    color: var(--texto-suave);
+    font-weight: 600;
+    text-decoration: none;
+    border-top: 3px solid transparent;
+    border-bottom: 3px solid transparent;
+}
+
+.topo nav a:hover {
+    color: var(--texto);
+    background: var(--superficie-suave);
+}
+
+.topo nav a[aria-current="page"] {
+    color: var(--cor-principal);
+    border-bottom-color: var(--cor-principal);
+}
+
+/* Skip link: hidden above the page until it receives keyboard focus */
+.salto {
+    position: absolute;
+    top: -3rem;
+    left: 1rem;
+    z-index: 1000;
+    padding: 0.6rem 1rem;
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--cor-principal);
+    border-radius: var(--raio);
+}
+
+.salto:hover,
+.salto:focus {
+    color: #FFFFFF;
+}
+
+.salto:focus {
+    top: 1rem;
 }
 
 /* 4. Main content */
+/* The skip link focuses <main>; no ring is needed on a non-interactive area */
+main:focus {
+    outline: none;
+}
+
 main {
     flex: 1;
     width: 100%;
@@ -542,13 +596,17 @@ button.perigo:hover,
     .topo {
         flex-direction: column;
         align-items: flex-start;
-        padding: 0.9rem 1rem;
+        padding: 0 1rem;
     }
 
     .topo nav {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.5rem;
+        align-self: stretch;
+        gap: 0;
+    }
+
+    .topo nav a {
+        min-height: 2.75rem;
+        padding: 0 0.6rem;
     }
 
     main {
