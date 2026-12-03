@@ -12,6 +12,7 @@ const PORTA = process.env.PORTA || 3000; // Server port, defaulting to 3000 if n
 app.set('view engine', 'ejs'); // Set EJS as the templating engine for rendering views
 app.use(express.static('public')); // Serve static files (CSS, JS, images) from the 'public' directory
 app.use(express.urlencoded({ extended: true })); // Parse form submissions into req.body
+app.disable('x-powered-by'); // Hide the X-Powered-By header for security reasons
  
 // Configure session management with express-session.
 // It must come BEFORE the routes, which use req.session.
