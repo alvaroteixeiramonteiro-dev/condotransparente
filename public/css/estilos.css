@@ -2,32 +2,58 @@
    CondoTransparente - base stylesheet
    ============================================================ */
 
-/* 1. Variables */
+/* 1. Variables (design tokens) */
 :root {
-    --cor-principal: #1F5F8B;
-    --cor-principal-escura: #174A6C;
-    --cor-secundaria: #2A9D8F;
-    --fundo: #F4F6F8;
+    /* Surfaces */
+    --fundo: #F8FAFC;
     --superficie: #FFFFFF;
-    --texto: #1D2733;
-    --texto-suave: #5B6B7B;
-    --borda: #D5DCE3;
-    --rodape-fundo: #12364D;
-    --rodape-texto: #CFD9E2;
+    --superficie-suave: #F1F5F9;
 
-    /* Added: feedback and danger colors (not in the first palette) */
-    --sucesso-fundo: #E3F4E8;
-    --sucesso-texto: #1B5E2F;
-    --sucesso-borda: #A9D8B8;
-    --erro-fundo: #FDEAEA;
-    --erro-texto: #8A1F1F;
-    --erro-borda: #F0B4B4;
-    --perigo: #B3261E;
-    --perigo-escuro: #8C1D17;
-    --topo-utilizador: #CFE3F1;
-    --secundario-hover: #E6EEF4;
+    /* Borders: --borda is decorative; --borda-forte is for form controls (3:1 minimum) */
+    --borda: #E2E8F0;
+    --borda-forte: #64748B;
 
+    /* Text */
+    --texto: #0F172A;
+    --texto-suave: #475569;
+
+    /* Primary color */
+    --cor-principal: #1D4ED8;
+    --cor-principal-escura: #1E40AF;
+    --cor-principal-suave: #EFF6FF;
+    --cor-secundaria: var(--cor-principal);
+
+    /* Feedback colors: background / text / border (text >= 4.5:1 on its background) */
+    --sucesso-fundo: #DCFCE7;
+    --sucesso-texto: #15803D;
+    --sucesso-borda: #86EFAC;
+    --aviso-fundo: #FEF3C7;
+    --aviso-texto: #B45309;
+    --aviso-borda: #FCD34D;
+    --erro-fundo: #FEE2E2;
+    --erro-texto: #B91C1C;
+    --erro-borda: #FCA5A5;
+    --info-fundo: #E0F2FE;
+    --info-texto: #0369A1;
+    --info-borda: #7DD3FC;
+
+    --perigo: #B91C1C;
+    --perigo-escuro: #991B1B;
+
+    /* Header, footer and hover */
+    --topo-utilizador: #DBEAFE;
+    --rodape-fundo: #0F172A;
+    --rodape-texto: #CBD5E1;
+    --secundario-hover: var(--superficie-suave);
+
+    /* Radius and shadows */
     --raio: 6px;
+    --raio-md: 10px;
+    --raio-lg: 14px;
+    --raio-pilula: 9999px;
+    --sombra-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --sombra-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+
     --fonte: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
@@ -52,9 +78,8 @@ h1, h2 {
 }
 
 h1 {
-    margin: 0 0 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 3px solid var(--cor-secundaria);
+    margin: 0 0 1.5rem;
+    font-size: 1.75rem;
 }
 
 a {
@@ -63,6 +88,18 @@ a {
 
 a:hover {
     color: var(--cor-principal-escura);
+}
+
+/* Visible focus ring for keyboard users (links, buttons and fields) */
+:focus-visible {
+    outline: 3px solid var(--cor-principal);
+    outline-offset: 2px;
+}
+
+/* The blue ring would be invisible on the dark header and footer: use white there */
+.topo :focus-visible,
+.rodape :focus-visible {
+    outline-color: #FFFFFF;
 }
 
 /* 3. Header and navigation */
@@ -160,16 +197,22 @@ main {
 /* 6. Buttons (links and form buttons share the same look) */
 .btn,
 button {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem; /* 44px: comfortable touch target */
+    padding: 0 1.25rem;
     font: inherit;
     font-weight: 600;
+    line-height: 1.2;
     text-decoration: none;
     color: #FFFFFF;
     background: var(--cor-principal);
     border: 1px solid var(--cor-principal);
     border-radius: var(--raio);
     cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover,
@@ -177,29 +220,43 @@ button:hover {
     color: #FFFFFF;
     background: var(--cor-principal-escura);
     border-color: var(--cor-principal-escura);
+    text-decoration: none;
 }
 
+/* Secondary: outlined, for actions that are not the main one on the page */
 .btn.secundario {
     color: var(--cor-principal);
-    background: transparent;
-    border-color: var(--cor-principal);
+    background: var(--superficie);
+    border-color: var(--borda-forte);
 }
 
 .btn.secundario:hover {
     color: var(--cor-principal-escura);
-    background: var(--secundario-hover);
+    background: var(--cor-principal-suave);
+    border-color: var(--cor-principal);
 }
 
+/* Small: for the actions inside table rows */
+.btn.pequeno,
+button.pequeno {
+    min-height: 2.25rem;
+    padding: 0 0.9rem;
+    font-size: 0.9rem;
+}
+
+/* Destructive: soft red at rest, solid red only on hover */
 button.perigo,
 .perigo {
-    background: var(--perigo);
-    border-color: var(--perigo);
+    color: var(--perigo);
+    background: var(--erro-fundo);
+    border-color: var(--erro-borda);
 }
 
 button.perigo:hover,
 .perigo:hover {
-    background: var(--perigo-escuro);
-    border-color: var(--perigo-escuro);
+    color: #FFFFFF;
+    background: var(--perigo);
+    border-color: var(--perigo);
 }
 
 /* 7. Forms */
@@ -232,7 +289,7 @@ button.perigo:hover,
     font: inherit;
     color: var(--texto);
     background: var(--superficie);
-    border: 1px solid var(--borda);
+    border: 1px solid var(--borda-forte);
     border-radius: var(--raio);
 }
 
@@ -265,17 +322,21 @@ button.perigo:hover,
     margin-top: 1.25rem;
 }
 
-/* 8. Footer */
+/* 8. Footer: copyright on the left, link on the right, aligned with the header edges. */
 .rodape {
-    padding: 1rem 1.5rem;
-    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 1.25rem 1.5rem;
     font-size: 0.9rem;
     color: var(--rodape-texto);
     background: var(--rodape-fundo);
 }
 
 .rodape p {
-    margin: 0 0 0.25rem;
+    margin: 0;
 }
 
 .rodape a {
@@ -346,7 +407,7 @@ button.perigo:hover,
 .pesquisa input,
 .pesquisa select {
     padding: 9px 10px;
-    border: 1px solid var(--borda);
+    border: 1px solid var(--borda-forte);
     border-radius: var(--raio);
     background: var(--superficie);
     color: var(--texto);
@@ -363,9 +424,30 @@ button.perigo:hover,
 .ficha {
     background: var(--superficie);
     border: 1px solid var(--borda);
-    border-radius: var(--raio);
+    border-radius: var(--raio-md);
     padding: 1.5rem;
-    max-width: 640px;
+}
+
+/* Space between stacked cards (account page: data card + delete card) */
+.ficha + .ficha {
+    margin-top: 1.5rem;
+}
+
+.ficha h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+}
+
+/* Delete-account card: red border, so it reads as a separate danger zone */
+.ficha.zona-perigo {
+    border-color: var(--erro-borda);
+}
+
+/* A form inside a card does not need a second card around it */
+.ficha .formulario {
+    padding: 0;
+    border: 0;
+    background: none;
 }
 
 /* <dl> as a two-column grid: label on the left, value on the right */
@@ -394,43 +476,64 @@ button.perigo:hover,
     white-space: pre-wrap;
 }
 
-/* Badge used for priority and status (detail page and list).
-   The base look is the neutral one (Pendente); data-valor selects the colors of the others. */
+/* Badge for priority and status. Same size for all of them; the icon and the text
+   carry the meaning, so the color is never the only signal. */
 .etiqueta {
-    display: inline-block;
-    padding: 0.15rem 0.7rem;
-    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 7rem;
+    padding: 0.2rem 0.75rem;
     border: 1px solid var(--borda);
-    background: #ECEFF2;
-    color: #3F4D5A;
+    border-radius: var(--raio-pilula);
+    background: var(--superficie-suave);
+    color: #334155;
     font-size: 0.85rem;
     font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
 }
 
+.etiqueta::before {
+    font-size: 0.75em;
+}
+
+/* Priority: Alta (red), Média (amber), Baixa (neutral) */
 .etiqueta[data-valor="Alta"] {
     background: var(--erro-fundo);
     color: var(--erro-texto);
     border-color: var(--erro-borda);
 }
 
-.etiqueta[data-valor="Média"] {
-    background: #FFF4DB;
-    color: #7A4F00;
-    border-color: #F0D9A0;
+.etiqueta[data-valor="Média"],
+.etiqueta[data-valor="Pendente"] {
+    background: var(--aviso-fundo);
+    color: var(--aviso-texto);
+    border-color: var(--aviso-borda);
 }
 
-.etiqueta[data-valor="Baixa"],
+/* Status: Pendente (amber), Em curso (blue), Resolvida (green) */
+.etiqueta[data-valor="Em curso"] {
+    background: var(--info-fundo);
+    color: var(--info-texto);
+    border-color: var(--info-borda);
+}
+
 .etiqueta[data-valor="Resolvida"] {
     background: var(--sucesso-fundo);
     color: var(--sucesso-texto);
     border-color: var(--sucesso-borda);
 }
 
-.etiqueta[data-valor="Em curso"] {
-    background: #E1EEF7;
-    color: var(--cor-principal-escura);
-    border-color: #B7D3E6;
-}
+/* Icons: the second "content" has an empty alt text, so screen readers skip the symbol
+   (browsers that do not know the alt syntax keep the first line). */
+.etiqueta[data-valor="Alta"]::before      { content: "▲"; content: "▲" / ""; }
+.etiqueta[data-valor="Média"]::before     { content: "◆"; content: "◆" / ""; }
+.etiqueta[data-valor="Baixa"]::before     { content: "▼"; content: "▼" / ""; }
+.etiqueta[data-valor="Pendente"]::before  { content: "○"; content: "○" / ""; }
+.etiqueta[data-valor="Em curso"]::before  { content: "◐"; content: "◐" / ""; }
+.etiqueta[data-valor="Resolvida"]::before { content: "✓"; content: "✓" / ""; }
 
 /* 11. Small screens
    All the rules for narrow screens stay together, at the end of the file, so that
@@ -465,5 +568,10 @@ button.perigo:hover,
 
     .ficha dd {
         margin-bottom: 0.8rem;
+    }
+
+    .rodape {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
