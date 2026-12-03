@@ -1,17 +1,44 @@
+<%# Home page. Rendered by GET / (app.js). The "utilizador" variable comes from res.locals.
+    Logged in: shortcuts to the lists. Not logged in: sign-in buttons and a short "how it works". %>
 <%- include('partials/cabecalho') %>
-<h1>CondoTransparente</h1>
-<p>Registe e acompanhe as ocorrências nas partes comuns dos condomínios que administra: avarias, infiltrações, iluminação, portas e outras situações. Saiba sempre o que está pendente, em curso ou resolvido.</p>
 
-<% if (utilizador) { %>
-    <p>
-        <a href="/ocorrencias" class="btn">Ver as ocorrências</a>
-        <a href="/condominios" class="btn secundario">Ver os condomínios</a>
-    </p>
-<% } else { %>
-    <p>Para registar e consultar ocorrências, inicie sessão ou crie uma conta de administrador.</p>
-    <p>
-        <a href="/login" class="btn">Entrar</a>
-        <a href="/registo" class="btn secundario">Criar conta</a>
-    </p>
+<%# Hero: one headline, one sentence about what the app does and the main actions %>
+<section class="destaque">
+    <h1>Acompanhe as ocorrências dos condomínios que administra</h1>
+    <p class="destaque-texto">Registe avarias, infiltrações, problemas de iluminação, portas e outras situações nas partes comuns. Saiba sempre o que está pendente, em curso ou resolvido.</p>
+
+    <% if (utilizador) { %>
+        <div class="destaque-acoes">
+            <a href="/ocorrencias" class="btn">Ver as ocorrências</a>
+            <a href="/condominios" class="btn secundario">Ver os condomínios</a>
+        </div>
+    <% } else { %>
+        <div class="destaque-acoes">
+            <a href="/registo" class="btn">Criar conta</a>
+            <a href="/login" class="btn secundario">Entrar</a>
+        </div>
+    <% } %>
+</section>
+
+<%# How it works: only shown to visitors. An ordered list, because the steps have an order. %>
+<% if (!utilizador) { %>
+    <section aria-labelledby="como-funciona">
+        <h2 id="como-funciona">Como funciona</h2>
+        <ol class="passos">
+            <li>
+                <h3>Registe os condomínios</h3>
+                <p>Guarde o nome e a morada de cada condomínio que administra.</p>
+            </li>
+            <li>
+                <h3>Registe as ocorrências</h3>
+                <p>Descreva o problema, escolha a prioridade e associe-o ao condomínio.</p>
+            </li>
+            <li>
+                <h3>Acompanhe o estado</h3>
+                <p>Atualize cada ocorrência de pendente para em curso e para resolvida.</p>
+            </li>
+        </ol>
+    </section>
 <% } %>
+
 <%- include('partials/rodape') %>

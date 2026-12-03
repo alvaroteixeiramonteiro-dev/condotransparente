@@ -10,6 +10,14 @@
     <a href="/condominios/novo" class="btn">+ Novo condomínio</a>
 </div>
 
+<%# No condominiums yet: explain what to do next instead of showing an empty table %>
+<% if (condominios.length === 0) { %>
+    <div class="vazio">
+        <h2>Ainda não registou nenhum condomínio</h2>
+        <p>Comece por adicionar um condomínio. Depois poderá registar as ocorrências de cada um.</p>
+        <a href="/condominios/novo" class="btn">+ Novo condomínio</a>
+    </div>
+<% } else { %>
 <%# The wrapper gives the table its card look and scrolls it sideways if needed.
     The caption is only for screen readers; scope="col" ties each cell to its column heading. %>
 <div class="tabela-cartao">
@@ -49,5 +57,6 @@
     </tbody>
 </table>
 </div>
+<% } %>
 
 <%- include('../partials/rodape') %>

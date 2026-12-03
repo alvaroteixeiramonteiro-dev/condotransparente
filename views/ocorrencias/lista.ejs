@@ -38,9 +38,20 @@
     <span><%= ocorrencias.length %> ocorrência(s) encontrada(s)</span>
 </div>
 
-<%# No results: show a message instead of an empty table %>
+<%# No results: show a message instead of an empty table. With a search or filter active
+    the list may be empty only because of it, so the message and the action are different. %>
 <% if (ocorrencias.length === 0) { %>
-    <p class="vazio">Não foi encontrada nenhuma ocorrência.</p>
+    <div class="vazio">
+        <% if (q || estado) { %>
+            <h2>Nenhuma ocorrência corresponde à pesquisa</h2>
+            <p>Experimente outro título ou outro estado, ou volte a ver a lista completa.</p>
+            <a href="/ocorrencias" class="btn secundario">Limpar pesquisa</a>
+        <% } else { %>
+            <h2>Ainda não registou nenhuma ocorrência</h2>
+            <p>Quando surgir um problema num condomínio, registe-o aqui para o acompanhar até ficar resolvido.</p>
+            <a href="/ocorrencias/novo" class="btn">+ Nova ocorrência</a>
+        <% } %>
+    </div>
 <% } else { %>
     <%# The description is long text, so it is shown only on the detail page.
         The actions column (detail, edit, delete) is added in the next steps. %>

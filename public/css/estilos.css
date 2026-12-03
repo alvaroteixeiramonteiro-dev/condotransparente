@@ -478,10 +478,24 @@ button.perigo:hover,
     margin: 0;
 }
 
-/* Message shown when a list is empty */
+/* Empty state: a card that says what is missing and offers the next action */
 .vazio {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: var(--superficie);
+    border: 1px dashed var(--borda-forte);
+    border-radius: var(--raio-md);
+}
+
+.vazio h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.vazio p {
+    max-width: 36rem;
+    margin: 0 auto 1.25rem;
     color: var(--texto-suave);
-    font-style: italic;
 }
 
 /* Search and filter form above a list: each field has a visible label above it */
@@ -517,6 +531,79 @@ button.perigo:hover,
 
 .pesquisa input {
     min-width: 220px;
+}
+
+/* Home page: hero and "how it works" steps */
+.destaque {
+    margin-bottom: 2.5rem;
+    padding: 2.5rem 2rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-sm);
+}
+
+.destaque h1 {
+    max-width: 36rem;
+    margin-bottom: 1rem;
+    font-size: 2.25rem;
+    line-height: 1.2;
+}
+
+.destaque-texto {
+    max-width: 40rem;
+    margin: 0 0 1.5rem;
+    font-size: 1.1rem;
+    color: var(--texto-suave);
+}
+
+.destaque-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.passos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: passo;
+}
+
+.passos li {
+    padding: 1.25rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-md);
+    counter-increment: passo;
+}
+
+/* The number comes from the list counter, so it is not read twice by screen readers */
+.passos li::before {
+    content: counter(passo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    color: var(--cor-principal);
+    background: var(--cor-principal-suave);
+    border-radius: var(--raio-pilula);
+}
+
+.passos h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+}
+
+.passos p {
+    margin: 0;
+    color: var(--texto-suave);
 }
 
 /* 10. Occurrence detail card and badges */
@@ -678,6 +765,23 @@ button.perigo:hover,
     .rodape {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    /* Home page */
+    .destaque {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .destaque h1 {
+        font-size: 1.75rem;
+    }
+
+    .destaque-acoes .btn {
+        flex: 1 1 100%;
+    }
+
+    .passos {
+        grid-template-columns: 1fr;
     }
 
     /* Tables: each row becomes a small card. The heading row is hidden only visually
