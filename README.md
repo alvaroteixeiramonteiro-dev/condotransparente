@@ -74,6 +74,8 @@ This is an academic MVP, so some things are deliberately left out for now:
    `condotransparente` database and its tables.
    **Warning:** the script starts with `DROP DATABASE IF EXISTS`, so it deletes any
    existing database with that name.
+   The script also creates a demo user (`demo@condotransparente.pt` / `Demo1234`) and some
+    example data, so you can log in right away.
 3. Copy `.env.exemplo` to `.env` and fill in your database settings. Generate a
    session secret with:
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
@@ -91,6 +93,8 @@ This is an academic MVP, so some things are deliberately left out for now:
 - `public/`: static files (`css/estilos.css` and `js/validacao.js`, the browser-side validation)
 - `condotransparente.sql`: database schema
 - `.env.exemplo`: template for the environment variables
+- `routes/`: `auth.js` (register, login, logout), `condominios.js`, `ocorrencias.js` and `conta.js` (account page and account deletion)
+- `condotransparente.sql`: database script (schema and demo data)
 
 ## Use of AI
 
