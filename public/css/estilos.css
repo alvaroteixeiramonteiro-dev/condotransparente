@@ -188,7 +188,9 @@ main {
 }
 
 .detalhe {
-    padding: 1.5rem;
+    max-width: 46rem; /* comfortable line length for long text */
+    padding: 1.5rem 2rem;
+    line-height: 1.6;
     background: var(--superficie);
     border: 1px solid var(--borda);
     border-radius: var(--raio);
@@ -478,6 +480,11 @@ button.perigo:hover,
     margin: 0;
 }
 
+/* Pushes one action (delete) to the far end of the row */
+.acoes .acao-fim {
+    margin-left: auto;
+}
+
 /* Empty state: a card that says what is missing and offers the next action */
 .vazio {
     padding: 2.5rem 1.5rem;
@@ -641,7 +648,7 @@ button.perigo:hover,
 /* <dl> as a two-column grid: label on the left, value on the right */
 .ficha dl {
     display: grid;
-    grid-template-columns: 10rem 1fr;
+    grid-template-columns: 12rem 1fr;
     gap: 0.9rem 1rem;
     margin: 0 0 1.5rem;
 }
@@ -765,6 +772,11 @@ button.perigo:hover,
     .rodape {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    /* Privacy policy card */
+    .detalhe {
+        padding: 1.25rem 1rem;
     }
 
     /* Home page */
