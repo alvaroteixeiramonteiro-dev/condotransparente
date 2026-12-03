@@ -56,6 +56,7 @@ Three tables linked by one-to-many relationships:
 - Explicit privacy consent at registration, and a privacy policy page
 - Output escaped in the views (protection against XSS)
 - Account deletion asks for the password again and runs in a single transaction (all or nothing)
+- The `X-Powered-By` header is disabled, so the server does not announce that it runs Express
 
 ## Known limitations
 
