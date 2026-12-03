@@ -185,10 +185,10 @@ router.get('/:id', async (req, res) => {
         [req.params.id, req.session.utilizador.id]
     );
 
-    // No row: it does not exist OR it belongs to someone else (same answer for both cases)
+    // No row: it does not exist OR it belongs to someone else (same answer for both cases).
+    // The detail page answers with a real 404 status, as the other "not found" pages.
     if (linhas.length === 0) {
-        req.session.msg = { tipo: 'erro', texto: 'Essa ocorrência não existe.' };
-        return res.redirect('/ocorrencias');
+        return res.status(404).render('404', { titulo: 'Ocorrência não encontrada' });
     }
 
     res.render('ocorrencias/ver', { titulo: linhas[0].titulo, ocorrencia: linhas[0] });
