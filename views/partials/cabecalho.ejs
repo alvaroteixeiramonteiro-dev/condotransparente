@@ -1,5 +1,13 @@
+<%
+    // Header partial: opens <html>, <head>, <body>, the site header and <main>. rodape.ejs closes them.
+    // Variables: titulo (page title), utilizador (session user or null), caminho (current path,
+    // set in app.js) and msg (flash message).
+    // ativo() returns the aria-current attribute when the current page is inside the given section
+    // (the value is a fixed string, never user data, so it is printed unescaped below).
+    const ativo = (rota) => (caminho === rota || caminho.startsWith(rota + '/')) ? ' aria-current="page"' : '';
+-%>
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,22 +15,32 @@
         <link rel="stylesheet" href="/css/estilos.css">
     </head>
     <body>
+        <%# Skip link: the first thing a keyboard user reaches; it jumps over the menu to the content. %>
+        <a href="#conteudo" class="salto">Saltar para o conteúdo</a>
         <header class="topo">
-            <a href="/" class="logo">CondoTransparente</a>
-            <nav>
+            <%# Left side: logo and, when logged in, the greeting %>
+            <div class="topo-marca">
+                <a href="/" class="logo">CondoTransparente</a>
                 <% if (utilizador) { %>
-                    <a href="/condominios">Condomínios</a>
-                    <a href="/ocorrencias">Ocorrências</a>
-                    <a href="/conta">A minha conta</a>
                     <span class="utilizador">Olá, <%= utilizador.nome %>!</span>
+                <% } %>
+            </div>
+            <%# Right side: main navigation. The link of the current section gets aria-current="page". %>
+            <nav aria-label="Navegação principal">
+                <% if (utilizador) { %>
+                    <a href="/condominios"<%- ativo('/condominios') %>>Condomínios</a>
+                    <a href="/ocorrencias"<%- ativo('/ocorrencias') %>>Ocorrências</a>
+                    <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
                     <a href="/logout">Sair</a>
                 <% } else { %>
-                    <a href="/login">Entrar</a>
-                    <a href="/registo">Criar conta</a>
+                    <a href="/login"<%- ativo('/login') %>>Entrar</a>
+                    <a href="/registo"<%- ativo('/registo') %>>Criar conta</a>
                 <% } %>
             </nav>
         </header>
-        <main>
+        <%# tabindex="-1" lets the skip link move the focus here. %>
+        <main id="conteudo" tabindex="-1">
             <% if (msg) { %>
-                <div class="mensagem <%= msg.tipo %>"><%= msg.texto %></div>
+                <%# role="alert" announces errors at once; role="status" announces successes politely. %>
+                <div class="mensagem <%= msg.tipo %>" role="<%= msg.tipo === 'erro' ? 'alert' : 'status' %>"><%= msg.texto %></div>
             <% } %>

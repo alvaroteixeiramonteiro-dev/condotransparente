@@ -27,6 +27,7 @@ app.use(session({
 // 2. Data available in ALL views (also before the routes)
 app.use((req, res, next) => {
     res.locals.utilizador = req.session.utilizador || null; // Logged-in user, or null
+    res.locals.caminho = req.path; // Current path, used by the header to mark the active link
     res.locals.msg = req.session.msg || null; // Success or error message
     delete req.session.msg; // Shown once, then removed
     next(); // Proceed to the next middleware or route handler
