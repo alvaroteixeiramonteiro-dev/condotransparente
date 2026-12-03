@@ -13,17 +13,24 @@
     <%# method="get": the search goes in the address (?q=...&estado=...), so it can be
         bookmarked or shared. It is read in the route with req.query. %>
     <form method="get" action="/ocorrencias" class="pesquisa">
-        <%# value keeps the text that was searched; EJS escapes it, so it is safe from XSS %>
-        <input type="search" name="q" placeholder="Pesquisar por título" value="<%= q %>">
+        <%# Each field has a visible <label>; for="..." points to the id of its field.
+            value keeps the text that was searched; EJS escapes it, so it is safe from XSS. %>
+        <div class="campo">
+            <label for="q">Pesquisar por título</label>
+            <input type="search" id="q" name="q" value="<%= q %>">
+        </div>
 
         <%# First option has an empty value = no filter. The others come from the ESTADOS list
             of the route; "selected" marks the one that is currently chosen. %>
-        <select name="estado">
-            <option value="">Todos os estados</option>
-            <% estados.forEach(e => { %>
-                <option value="<%= e %>" <%= e === estado ? 'selected' : '' %>><%= e %></option>
-            <% }) %>
-        </select>
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos os estados</option>
+                <% estados.forEach(e => { %>
+                    <option value="<%= e %>" <%= e === estado ? 'selected' : '' %>><%= e %></option>
+                <% }) %>
+            </select>
+        </div>
 
         <button type="submit">Pesquisar</button>
         <a href="/ocorrencias" class="btn secundario">Limpar</a> <%# Back to the list without search or filter %>

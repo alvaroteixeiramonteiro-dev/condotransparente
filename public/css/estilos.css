@@ -348,6 +348,22 @@ button.perigo:hover,
     margin-top: 1.25rem;
 }
 
+/* Message next to a field that failed the browser-side validation (validacao.js) */
+.erro-campo {
+    margin: 0.35rem 0 0;
+    color: var(--erro-texto);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Field with a problem: red border (the message next to it says what is wrong).
+   Same specificity as the field rules above, and it comes after them, so it wins. */
+.formulario input[aria-invalid="true"],
+.formulario select[aria-invalid="true"],
+.formulario textarea[aria-invalid="true"] {
+    border-color: var(--perigo);
+}
+
 /* 8. Footer: copyright on the left, link on the right, aligned with the header edges. */
 .rodape {
     display: flex;
@@ -422,16 +438,29 @@ button.perigo:hover,
     font-style: italic;
 }
 
-/* Search and filter form above a list */
+/* Search and filter form above a list: each field has a visible label above it */
 .pesquisa {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
+    gap: 8px 12px;
+    align-items: flex-end;
+}
+
+.pesquisa .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.pesquisa label {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 .pesquisa input,
 .pesquisa select {
+    height: 2.75rem; /* same height as the buttons next to them */
     padding: 9px 10px;
     border: 1px solid var(--borda-forte);
     border-radius: var(--raio);
