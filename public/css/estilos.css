@@ -400,6 +400,12 @@ button.perigo:hover,
     margin-bottom: 20px;
 }
 
+/* Bar with a filter form: the button lines up with the bottom of the fields,
+   not with the middle of the form (which is taller because of the labels) */
+.barra.filtros {
+    align-items: flex-end;
+}
+
 /* Simple table */
 .tabela {
     width: 100%;
