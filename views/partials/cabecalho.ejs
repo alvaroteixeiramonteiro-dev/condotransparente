@@ -15,8 +15,6 @@
         <link rel="stylesheet" href="/css/estilos.css">
     </head>
     <body>
-        <%# Skip link: the first thing a keyboard user reaches; it jumps over the menu to the content. %>
-        <a href="#conteudo" class="salto">Saltar para o conteúdo</a>
         <header class="topo">
             <%# Left side: logo and, when logged in, the greeting %>
             <div class="topo-marca">
@@ -38,8 +36,7 @@
                 <% } %>
             </nav>
         </header>
-        <%# tabindex="-1" lets the skip link move the focus here. %>
-        <main id="conteudo" tabindex="-1">
+        <main>
             <% if (msg) { %>
                 <%# role="alert" announces errors at once; role="status" announces successes politely. %>
                 <div class="mensagem <%= msg.tipo %>" role="<%= msg.tipo === 'erro' ? 'alert' : 'status' %>"><%= msg.texto %></div>
