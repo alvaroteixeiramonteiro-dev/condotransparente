@@ -721,6 +721,20 @@ button.perigo:hover,
     border-color: var(--sucesso-borda);
 }
 
+/* Role of a user (admin page): software administrator (blue), condominium administrator (neutral) */
+.etiqueta[data-valor="admin_software"] {
+    background: var(--info-fundo);
+    color: var(--info-texto);
+    border-color: var(--info-borda);
+}
+
+/* Small grey note next to a name, for example "(você)" */
+.nota {
+    margin-left: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
 /* Icons: the second "content" has an empty alt text, so screen readers skip the symbol
    (browsers that do not know the alt syntax keep the first line). */
 .etiqueta[data-valor="Alta"]::before      { content: "▲"; content: "▲" / ""; }
@@ -729,6 +743,8 @@ button.perigo:hover,
 .etiqueta[data-valor="Pendente"]::before  { content: "○"; content: "○" / ""; }
 .etiqueta[data-valor="Em curso"]::before  { content: "◐"; content: "◐" / ""; }
 .etiqueta[data-valor="Resolvida"]::before { content: "✓"; content: "✓" / ""; }
+.etiqueta[data-valor="admin_software"]::before   { content: "★"; content: "★" / ""; }
+.etiqueta[data-valor="admin_condominio"]::before { content: "⌂"; content: "⌂" / ""; }
 
 /* 11. Small screens
    All the rules for narrow screens stay together, at the end of the file, so that

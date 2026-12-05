@@ -1,10 +1,50 @@
 <%# User management page for the software administrator. Rendered by GET /admin/utilizadores. %>
+<%# Variables from routes/admin.js: titulo (page title) and utilizadores (array of rows:
+    id_utilizador, nome, email, papel, criado_em, total_condominios). %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Utilizadores</h1>
 
-<div class="vazio">
-    <p>A gestão de utilizadores está em construção.</p>
+<%# Bar with the total. The button to create users is added in the next step. %>
+<div class="barra">
+    <span><%= utilizadores.length %> utilizador(es) registado(s)</span>
+</div>
+
+<%# Same table card as the other lists. data-label is the column name shown inside each card
+    on narrow screens. The caption is only for screen readers. %>
+<div class="tabela-cartao">
+<table class="tabela">
+    <caption class="so-leitor">Lista de utilizadores</caption>
+    <thead>
+        <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Email</th>
+            <th scope="col">Perfil</th>
+            <th scope="col">Criado em</th>
+            <th scope="col" class="numero">Condomínios</th>
+        </tr>
+    </thead>
+    <tbody>
+    <%# One row per user: everything between forEach and }) repeats. %>
+    <% utilizadores.forEach(u => { %>
+        <tr>
+            <td data-label="Nome">
+                <%= u.nome %>
+                <%# Marks the row of the logged-in user, so the software administrator can recognise their own account %>
+                <% if (u.id_utilizador === utilizador.id) { %><span class="nota">(você)</span><% } %>
+            </td>
+            <td data-label="Email"><%= u.email %></td>
+            <%# The role is stored as a code (admin_software); the badge shows it in words.
+                data-valor picks the color and the icon in the CSS. %>
+            <td data-label="Perfil">
+                <span class="etiqueta" data-valor="<%= u.papel %>"><%= u.papel === 'admin_software' ? 'Software' : 'Condomínio' %></span>
+            </td>
+            <td data-label="Criado em" class="data"><%= u.criado_em.toLocaleDateString('pt-PT') %></td>
+            <td data-label="Condomínios" class="numero"><%= u.total_condominios %></td>
+        </tr>
+    <% }) %>
+    </tbody>
+</table>
 </div>
 
 <%- include('../partials/rodape') %>
