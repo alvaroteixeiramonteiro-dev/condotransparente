@@ -137,3 +137,6 @@ dist
 
 # vs code
 .vscode/
+
+# Claude Code local settings
+.claude/
