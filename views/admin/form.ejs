@@ -1,0 +1,58 @@
+<%# Form to create or edit a user. Rendered by GET/POST /admin/utilizadores/novo and by
+    GET/POST /admin/utilizadores/:id/editar. %>
+<%# Variables from routes/admin.js: titulo (page title), acao (where the form is sent), editar (true when editing),
+    proprio (true when the user being edited is the logged-in one), dados (nome, email, papel of the form)
+    and erros (array). The form data is NOT called "utilizador": that name is the logged-in user, used by the header. %>
+<%- include('../partials/cabecalho') %>
+<h1><%= titulo %></h1>
+
+<%# Server-side validation errors (empty list = nothing shown) %>
+<%- include('../partials/erros') %>
+
+<%# method="post": the data goes in the request body. action: the route that receives it.
+    id: used by validacao.js. novalidate: our own messages replace the browser's. %>
+<form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" name="nome" maxlength="100" required data-minimo="3" autocomplete="off" value="<%= dados.nome %>">
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" maxlength="150" required autocomplete="off" value="<%= dados.email %>">
+
+    <%# The role is chosen from a fixed list. "selected" marks the current one.
+        For the own account the select is disabled (a disabled field is not sent), and the server
+        ignores the role in that case anyway. %>
+    <label for="papel">Perfil</label>
+    <select id="papel" name="papel" <%= proprio ? 'disabled aria-describedby=ajuda-papel' : '' %>>
+        <option value="admin_condominio" <%= dados.papel === 'admin_condominio' ? 'selected' : '' %>>Administrador de condomínio</option>
+        <option value="admin_software" <%= dados.papel === 'admin_software' ? 'selected' : '' %>>Administrador do software</option>
+    </select>
+    <% if (proprio) { %>
+        <p class="ajuda" id="ajuda-papel">Não pode alterar o seu próprio perfil.</p>
+    <% } %>
+
+    <%# The password is never sent back to the page, so there is no value attribute here.
+        Creating: required. Editing: optional, empty keeps the current password. %>
+    <% if (editar) { %>
+        <label for="password">Nova password</label>
+        <input type="password" id="password" name="password" data-minimo="8" autocomplete="new-password" aria-describedby="ajuda-password">
+        <p class="ajuda" id="ajuda-password">Deixe em branco para manter a password atual. Mínimo 8 caracteres.</p>
+    <% } else { %>
+        <label for="password">Password inicial</label>
+        <input type="password" id="password" name="password" required data-minimo="8" autocomplete="new-password" aria-describedby="ajuda-password">
+        <p class="ajuda" id="ajuda-password">Mínimo 8 caracteres. Comunique-a ao utilizador.</p>
+
+        <%# GDPR: the new user is not filling in this form, so the administrator confirms it for them.
+            data-erro is the message that validacao.js shows when the box is not ticked. %>
+        <label class="check" for="consentimento">
+            <input type="checkbox" id="consentimento" name="consentimento" required
+                data-erro="Tem de confirmar que o utilizador foi informado da política de privacidade.">
+            <span>Confirmo que o utilizador foi informado da <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span>
+        </label>
+    <% } %>
+
+    <div class="acoes">
+        <button type="submit"><%= editar ? 'Guardar alterações' : 'Criar utilizador' %></button>
+        <a href="/admin/utilizadores" class="btn secundario">Cancelar</a>
+    </div>
+</form>
+<%- include('../partials/rodape') %>

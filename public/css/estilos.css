@@ -363,6 +363,22 @@ button.perigo:hover,
     margin-top: 1.25rem;
 }
 
+/* Help text under a field */
+.ajuda {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+/* Buttons side by side at the end of a form */
+.formulario .acoes {
+    margin-top: 1.25rem;
+}
+
+.formulario .acoes button {
+    margin-top: 0;
+}
+
 /* Message next to a field that failed the browser-side validation (validacao.js) */
 .erro-campo {
     margin: 0.35rem 0 0;

@@ -5,8 +5,9 @@
 
 <h1>Utilizadores</h1>
 
-<%# Bar with the total. The button to create users is added in the next step. %>
+<%# Bar with the "new" button and the total %>
 <div class="barra">
+    <a href="/admin/utilizadores/novo" class="btn">+ Novo utilizador</a>
     <span><%= utilizadores.length %> utilizador(es) registado(s)</span>
 </div>
 
@@ -22,6 +23,7 @@
             <th scope="col">Perfil</th>
             <th scope="col">Criado em</th>
             <th scope="col" class="numero">Condomínios</th>
+            <th scope="col"><span class="so-leitor">Ações</span></th> <%# This column holds the action buttons; the heading is read by screen readers only %>
         </tr>
     </thead>
     <tbody>
@@ -41,6 +43,12 @@
             </td>
             <td data-label="Criado em" class="data"><%= u.criado_em.toLocaleDateString('pt-PT') %></td>
             <td data-label="Condomínios" class="numero"><%= u.total_condominios %></td>
+            <%# The id in the address tells the server which user to edit %>
+            <td>
+                <div class="acoes">
+                    <a href="/admin/utilizadores/<%= u.id_utilizador %>/editar" class="btn secundario pequeno">Editar</a>
+                </div>
+            </td>
         </tr>
     <% }) %>
     </tbody>

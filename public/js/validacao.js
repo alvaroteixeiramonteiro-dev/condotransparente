@@ -42,7 +42,8 @@ document.addEventListener('DOMContentLoaded', function () {
         form.querySelectorAll('[required]').forEach(function (campo) {
             if (campo.type === 'checkbox') {
                 if (!campo.checked) {
-                    erros.push({ campo: campo, texto: 'Tem de aceitar a política de privacidade.' });
+                    // data-erro lets a page use its own message (default: the registration one)
+                    erros.push({ campo: campo, texto: campo.dataset.erro || 'Tem de aceitar a política de privacidade.' });
                 }
             } else if (valorDoCampo(campo) === '') {
                 erros.push({ campo: campo, texto: 'Preencha o campo "' + nomeDoCampo(campo) + '".' });
