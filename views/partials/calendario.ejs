@@ -1,0 +1,83 @@
+<%# Month calendar of the condominium administrator's dashboard. Included by views/painel/condominio.ejs. %>
+<%# Variable "calendario" (built in routes/painel.js): titulo ("dezembro de 2026"), semanas (array of weeks, each with
+    7 cells: dia "YYYY-MM-DD", numero, foraDoMes, hoje, rotulo, eventos[], ocorrencias), diasSemana, diasComItens,
+    anterior and seguinte ("YYYY-MM"), eMesAtual. %>
+<section aria-labelledby="calendario-titulo">
+    <h2 id="calendario-titulo">Calendário</h2>
+
+    <%# Month navigation. The month is in the address (?mes=YYYY-MM), so the browser's back button works. %>
+    <nav class="cal-nav" aria-label="Navegação do calendário">
+        <a href="/?mes=<%= calendario.anterior %>" class="btn secundario pequeno">&larr; Anterior</a>
+        <%# aria-live: a screen reader announces the new month when the page is updated %>
+        <p class="cal-mes"><%= calendario.titulo %></p>
+        <a href="/?mes=<%= calendario.seguinte %>" class="btn secundario pequeno">Seguinte &rarr;</a>
+        <% if (!calendario.eMesAtual) { %>
+            <a href="/" class="btn secundario pequeno">Hoje</a>
+        <% } %>
+    </nav>
+
+    <%# Grid (hidden on small screens, where the list below is shown instead) %>
+    <div class="cal-grelha">
+        <table class="calendario">
+            <caption class="so-leitor">Calendário de <%= calendario.titulo %></caption>
+            <thead>
+                <tr>
+                    <% calendario.diasSemana.forEach(d => { %>
+                        <th scope="col"><abbr title="<%= d[1] %>"><%= d[0] %></abbr></th>
+                    <% }) %>
+                </tr>
+            </thead>
+            <tbody>
+            <% calendario.semanas.forEach(semana => { %>
+                <tr>
+                <% semana.forEach(c => { %>
+                    <td class="cal-dia<%= c.foraDoMes ? ' fora' : '' %><%= c.hoje ? ' hoje' : '' %>">
+                        <div class="cal-topo">
+                            <%# <time> gives the day to the machines; aria-current marks today %>
+                            <time datetime="<%= c.dia %>" class="cal-numero"<%- c.hoje ? ' aria-current="date"' : '' %>><%= c.numero %></time>
+                            <a href="/eventos/novo?dia=<%= c.dia %>" class="cal-add" aria-label="Novo evento em <%= c.rotulo %>" title="Novo evento">+</a>
+                        </div>
+                        <% if (c.eventos.length > 0 || c.ocorrencias > 0) { %>
+                            <ul class="cal-itens">
+                                <% c.eventos.forEach(e => { %>
+                                    <li><a href="/eventos/<%= e.id_evento %>/editar" class="cal-evento"><% if (e.hora) { %><span class="cal-hora"><%= e.hora %></span> <% } %><%= e.titulo %></a></li>
+                                <% }) %>
+                                <% if (c.ocorrencias > 0) { %>
+                                    <li><span class="cal-ocorrencias"><%= c.ocorrencias %> ocorrência<%= c.ocorrencias === 1 ? '' : 's' %></span></li>
+                                <% } %>
+                            </ul>
+                        <% } %>
+                    </td>
+                <% }) %>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <%# List of the days of the month that have something (small screens only) %>
+    <div class="cal-lista">
+        <% if (calendario.diasComItens.length === 0) { %>
+            <p class="nota">Não há eventos nem ocorrências em <%= calendario.titulo %>.</p>
+        <% } else { %>
+            <ul>
+            <% calendario.diasComItens.forEach(c => { %>
+                <li>
+                    <strong class="cal-lista-dia<%= c.hoje ? ' hoje' : '' %>"><%= c.rotulo %><%= c.hoje ? ' (hoje)' : '' %></strong>
+                    <ul>
+                        <% c.eventos.forEach(e => { %>
+                            <li><a href="/eventos/<%= e.id_evento %>/editar" class="cal-evento"><% if (e.hora) { %><span class="cal-hora"><%= e.hora %></span> <% } %><%= e.titulo %></a></li>
+                        <% }) %>
+                        <% if (c.ocorrencias > 0) { %>
+                            <li><span class="cal-ocorrencias"><%= c.ocorrencias %> ocorrência<%= c.ocorrencias === 1 ? '' : 's' %> registada<%= c.ocorrencias === 1 ? '' : 's' %></span></li>
+                        <% } %>
+                    </ul>
+                </li>
+            <% }) %>
+            </ul>
+        <% } %>
+    </div>
+
+    <%# What the two colors mean: not by color alone, each has its own text %>
+    <p class="nota">Os eventos vêm da <a href="/eventos">agenda</a>. Nos dias com ocorrências, indica-se quantas foram registadas nesse dia.</p>
+</section>

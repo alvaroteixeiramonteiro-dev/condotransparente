@@ -897,6 +897,218 @@ a.indicador:hover {
     text-align: right;
 }
 
+/* Next events on the dashboard */
+.lista-eventos {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-md);
+}
+
+.lista-eventos li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--borda);
+}
+
+.lista-eventos li:last-child {
+    border-bottom: 0;
+}
+
+.lista-eventos .data {
+    min-width: 10.5rem;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+/* Month calendar */
+.cal-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.cal-mes {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* Only the first letter is capitalized ("Dezembro de 2026"); "capitalize" would also change "de" */
+.cal-mes::first-letter,
+.cal-lista-dia::first-letter {
+    text-transform: uppercase;
+}
+
+.cal-grelha {
+    overflow-x: auto;
+}
+
+.calendario {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: var(--superficie);
+}
+
+.calendario th {
+    padding: 0.5rem;
+    background: var(--superficie-suave);
+    border: 1px solid var(--borda);
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.calendario abbr {
+    text-decoration: none;
+}
+
+.cal-dia {
+    height: 6.5rem;
+    padding: 0.35rem;
+    vertical-align: top;
+    border: 1px solid var(--borda);
+}
+
+/* Days of the neighbouring months: softer background, the text keeps its contrast */
+.cal-dia.fora {
+    background: var(--fundo);
+}
+
+.cal-dia.fora .cal-numero {
+    color: var(--texto-suave);
+}
+
+.cal-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cal-numero {
+    min-width: 1.6rem;
+    padding: 0.05rem 0.3rem;
+    border-radius: var(--raio-pilula);
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Today: filled number (and a border), not only a color */
+.cal-dia.hoje {
+    border: 2px solid var(--cor-principal);
+}
+
+.cal-dia.hoje .cal-numero {
+    background: var(--cor-principal);
+    color: #fff;
+}
+
+/* "+" link to create an event on that day: quiet until hover or keyboard focus */
+.cal-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: var(--raio);
+    color: var(--texto-suave);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cal-add:hover {
+    background: var(--cor-principal-suave);
+    color: var(--cor-principal);
+}
+
+.cal-itens {
+    margin: 0.2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cal-itens li,
+.cal-lista li li {
+    margin-bottom: 0.2rem;
+}
+
+.cal-evento,
+.cal-ocorrencias {
+    display: block;
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--raio);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.cal-evento {
+    background: var(--info-fundo);
+    border: 1px solid var(--info-borda);
+    color: var(--info-texto);
+    text-decoration: none;
+}
+
+.cal-evento:hover {
+    text-decoration: underline;
+}
+
+.cal-hora {
+    font-weight: 700;
+}
+
+/* Occurrences get a text label and a different shape (diamond), so color is never the only clue */
+.cal-ocorrencias {
+    background: var(--aviso-fundo);
+    border: 1px solid var(--aviso-borda);
+    color: var(--aviso-texto);
+}
+
+.cal-ocorrencias::before {
+    content: "\25C6\00a0";
+}
+
+/* The list for small screens is hidden on wide ones */
+.cal-lista {
+    display: none;
+}
+
+.cal-lista ul {
+    margin: 0.25rem 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.cal-lista-dia {
+    display: block;
+}
+
+.cal-lista-dia.hoje {
+    color: var(--cor-principal);
+}
+
+/* Narrow screens: seven columns would be too tight, so the grid gives way to the list.
+   (This block is here, next to the calendar rules, because it only concerns the calendar.) */
+@media (max-width: 700px) {
+    .cal-grelha {
+        display: none;
+    }
+
+    .cal-lista {
+        display: block;
+    }
+}
+
 /* 11. Small screens
    All the rules for narrow screens stay together, at the end of the file, so that
    they come after (and override) the rules above. */

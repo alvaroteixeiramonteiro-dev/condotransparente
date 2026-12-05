@@ -6,6 +6,124 @@ const db = require('../db'); // MySQL connection pool
 
 const router = express.Router();
 
+// ---------- Calendar helpers ----------
+// All the dates here are plain text "YYYY-MM-DD" and the calculations use UTC dates, so the time
+// zone of the computer can never move a day.
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DIAS_SEMANA = [
+    ['Seg', 'segunda-feira'], ['Ter', 'terça-feira'], ['Qua', 'quarta-feira'], ['Qui', 'quinta-feira'],
+    ['Sex', 'sexta-feira'], ['Sáb', 'sábado'], ['Dom', 'domingo'],
+];
+const UM_DIA = 24 * 60 * 60 * 1000; // milliseconds in one day
+
+function doisDigitos(n) {
+    return String(n).padStart(2, '0');
+}
+
+// Today as "YYYY-MM-DD" (local date of the computer)
+function hojeTexto() {
+    const d = new Date();
+    return `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`;
+}
+
+// Reads ?mes=YYYY-MM. Anything that is not a valid month (2000 to 2100) falls back to the current month.
+function lerMes(texto, hoje) {
+    const partes = /^(\d{4})-(\d{2})$/.exec(texto || '');
+    if (partes) {
+        const ano = Number(partes[1]);
+        const mes = Number(partes[2]);
+        if (ano >= 2000 && ano <= 2100 && mes >= 1 && mes <= 12) {
+            return { ano, mes };
+        }
+    }
+    return { ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) };
+}
+
+// Builds the cells of the month grid: weeks start on Monday and the first/last weeks
+// include the days of the neighbouring months, so that every week has 7 cells.
+function construirGrelha(ano, mes, hoje) {
+    const primeiro = Date.UTC(ano, mes - 1, 1);
+    const diasNoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate(); // day 0 of next month = last day of this one
+    const recuo = (new Date(primeiro).getUTCDay() + 6) % 7; // getUTCDay: 0 = Sunday, so this makes Monday = 0
+    const total = Math.ceil((recuo + diasNoMes) / 7) * 7;
+    const celulas = [];
+    for (let i = 0; i < total; i++) {
+        const data = new Date(primeiro + (i - recuo) * UM_DIA);
+        const dia = data.toISOString().slice(0, 10);
+        celulas.push({
+            dia,
+            numero: data.getUTCDate(),
+            foraDoMes: data.getUTCMonth() !== mes - 1,
+            hoje: dia === hoje,
+            // "sábado, 5 de dezembro": used by the list shown on small screens
+            rotulo: `${DIAS_SEMANA[(i) % 7][1]}, ${data.getUTCDate()} de ${MESES[data.getUTCMonth()]}`,
+            eventos: [],
+            ocorrencias: 0,
+        });
+    }
+    return celulas;
+}
+
+// Month ("YYYY-MM") that is `delta` months away from the given one
+function mesVizinho(ano, mes, delta) {
+    return new Date(Date.UTC(ano, mes - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
+// Everything the calendar needs for one month: the grid, with the events and the number of
+// occurrences registered on each day. Both queries filter by the logged-in user.
+async function dadosCalendario(idUtilizador, textoMes) {
+    const hoje = hojeTexto();
+    const { ano, mes } = lerMes(textoMes, hoje);
+    const celulas = construirGrelha(ano, mes, hoje);
+
+    // The grid also shows days of the neighbouring months, so the queries cover the whole grid:
+    // from the first cell up to (not including) the day after the last cell.
+    const desde = celulas[0].dia;
+    const ate = new Date(Date.parse(celulas[celulas.length - 1].dia) + UM_DIA).toISOString().slice(0, 10);
+
+    const [eventos] = await db.query(
+        `SELECT id_evento, titulo, DATE_FORMAT(data_evento, '%Y-%m-%d') AS dia, TIME_FORMAT(hora_inicio, '%H:%i') AS hora
+         FROM eventos
+         WHERE id_utilizador = ? AND data_evento >= ? AND data_evento < ?
+         ORDER BY data_evento, hora_inicio`,
+        [idUtilizador, desde, ate]
+    );
+    const [ocorrencias] = await db.query(
+        `SELECT DATE_FORMAT(o.data_registo, '%Y-%m-%d') AS dia, COUNT(*) AS total
+         FROM ocorrencias o
+         JOIN condominios c ON c.id_condominio = o.id_condominio
+         WHERE c.id_utilizador = ? AND o.data_registo >= ? AND o.data_registo < ?
+         GROUP BY DATE_FORMAT(o.data_registo, '%Y-%m-%d')`,
+        [idUtilizador, desde, ate]
+    );
+
+    // Put each event and each count in the cell of its day
+    const porDia = new Map(celulas.map(c => [c.dia, c]));
+    eventos.forEach(e => porDia.get(e.dia)?.eventos.push(e)); // ?. skips a day that is not in the grid
+    ocorrencias.forEach(o => {
+        const celula = porDia.get(o.dia);
+        if (celula) {
+            celula.ocorrencias = Number(o.total);
+        }
+    });
+
+    // The grid is cut into weeks of 7 cells
+    const semanas = [];
+    for (let i = 0; i < celulas.length; i += 7) {
+        semanas.push(celulas.slice(i, i + 7));
+    }
+    return {
+        titulo: `${MESES[mes - 1]} de ${ano}`,
+        semanas,
+        diasSemana: DIAS_SEMANA,
+        // Days of THIS month that have something: the list shown on small screens
+        diasComItens: celulas.filter(c => !c.foraDoMes && (c.eventos.length > 0 || c.ocorrencias > 0)),
+        anterior: mesVizinho(ano, mes, -1),
+        seguinte: mesVizinho(ano, mes, 1),
+        eMesAtual: hoje.slice(0, 7) === `${ano}-${doisDigitos(mes)}`,
+    };
+}
+
 // Numbers for the software administrator. Only statistics about the users: it never reads
 // occurrences, and of the condominiums it only checks whether an account has any (never their data).
 async function dadosSoftware() {
@@ -37,7 +155,7 @@ async function dadosSoftware() {
 
 // Numbers for a condominium administrator. Every query filters by the id of the logged-in user
 // (it comes from the session), so nobody sees another user's data.
-async function dadosCondominio(idUtilizador) {
+async function dadosCondominio(idUtilizador, textoMes) {
     const [[{ condominios }]] = await db.query(
         'SELECT COUNT(*) AS condominios FROM condominios WHERE id_utilizador = ?',
         [idUtilizador]
@@ -64,7 +182,16 @@ async function dadosCondominio(idUtilizador) {
          LIMIT 5`,
         [idUtilizador]
     );
-    return { titulo: 'Painel', condominios, totais, porTratar };
+    // The next five events of the agenda, from today on
+    const [proximos] = await db.query(
+        `SELECT id_evento, titulo, DATE_FORMAT(data_evento, '%Y-%m-%d') AS dia, TIME_FORMAT(hora_inicio, '%H:%i') AS hora
+         FROM eventos
+         WHERE id_utilizador = ? AND data_evento >= CURDATE()
+         ORDER BY data_evento, hora_inicio
+         LIMIT 5`,
+        [idUtilizador]
+    );
+    return { titulo: 'Painel', condominios, totais, porTratar, proximos, calendario: await dadosCalendario(idUtilizador, textoMes) };
 }
 
 // GET / - visitors see the landing page; each role sees its own dashboard
@@ -76,7 +203,7 @@ router.get('/', async (req, res) => {
     if (sessao.papel === 'admin_software') {
         return res.render('painel/software', await dadosSoftware());
     }
-    res.render('painel/condominio', await dadosCondominio(sessao.id));
+    res.render('painel/condominio', await dadosCondominio(sessao.id, req.query.mes));
 });
 
 module.exports = router;

@@ -1,7 +1,8 @@
 <%# Dashboard of a condominium administrator. Rendered by GET / (routes/painel.js) for this role. %>
 <%# Variables: titulo (page title), condominios (how many the user has), totais (pendentes, em_curso, resolvidas,
     urgentes) and porTratar (the occurrences that need attention: id_ocorrencia, titulo, prioridade, estado,
-    data_registo, condominio). Everything belongs to the logged-in user. %>
+    data_registo, condominio), proximos (the next events: id_evento, titulo, dia as "YYYY-MM-DD", hora as "HH:MM" or null)
+    and calendario (the month grid, used by partials/calendario.ejs). Everything belongs to the logged-in user. %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Painel</h1>
@@ -75,6 +76,28 @@
         </ul>
     </section>
 
+    <%# The next events of the agenda (up to 5) %>
+    <section aria-labelledby="proximos-eventos">
+        <h2 id="proximos-eventos">Próximos eventos</h2>
+        <% if (proximos.length === 0) { %>
+            <div class="vazio">
+                <p>Não tem eventos próximos.</p>
+                <a href="/eventos/novo" class="btn secundario">+ Novo evento</a>
+            </div>
+        <% } else { %>
+            <ul class="lista-eventos">
+                <% proximos.forEach(e => { %>
+                    <li>
+                        <%# "dia" is text (YYYY-MM-DD): split/reverse/join turns it into DD/MM/YYYY %>
+                        <span class="data"><%= e.dia.split('-').reverse().join('/') %> · <%= e.hora || 'Dia inteiro' %></span>
+                        <a href="/eventos/<%= e.id_evento %>/editar"><%= e.titulo %></a>
+                    </li>
+                <% }) %>
+            </ul>
+            <p class="ver-mais"><a href="/eventos">Ver toda a agenda</a></p>
+        <% } %>
+    </section>
+
     <%# Proportion of each status. The bar is only a picture, so it is hidden from screen readers
         (aria-hidden); the legend below carries the same numbers as text. Each segment grows in
         proportion to its count (flex-grow). %>
@@ -132,6 +155,8 @@
             <p class="ver-mais"><a href="/ocorrencias">Ver todas as ocorrências</a></p>
         <% } %>
     </section>
+
+    <%- include('../partials/calendario') %>
 <% } %>
 
 <%- include('../partials/rodape') %>
