@@ -4,7 +4,9 @@
 -- WARNING: it starts with DROP DATABASE, so it deletes any existing
 -- database called condotransparente. Import it in phpMyAdmin (Import tab).
 -- The collation utf8mb4_unicode_ci works on MySQL 5.7+/8 and on MariaDB.
--- Demo user: demo@condotransparente.pt / Demo1234
+-- Demo users:
+--   demo@condotransparente.pt  / Demo1234  (condominium administrator)
+--   admin@condotransparente.pt / Admin1234 (software administrator: manages the users)
 -- ============================================================
 
 SET NAMES utf8mb4;
@@ -18,6 +20,7 @@ CREATE TABLE `utilizadores` (
   `nome` varchar(100) NOT NULL,
   `email` varchar(150) NOT NULL UNIQUE,
   `password_hash` varchar(255) NOT NULL,
+  `papel` enum('admin_condominio', 'admin_software') NOT NULL DEFAULT 'admin_condominio',
   `consentimento_em` datetime NOT NULL,
   `criado_em` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -47,9 +50,11 @@ CREATE TABLE `ocorrencias` (
 -- Demo data
 -- ============================================================
 
--- Demo user. The password is stored as a bcrypt hash (never in plain text).
-INSERT INTO `utilizadores` (`id_utilizador`, `nome`, `email`, `password_hash`, `consentimento_em`) VALUES
-(1, 'Utilizador Demo', 'demo@condotransparente.pt', '$2b$10$UJVfK/1V4ZHIsTq.iS1G6egydoEtQuZoUaRifo/L41oqC9c6mUFEO', NOW());
+-- Demo users. The passwords are stored as bcrypt hashes (never in plain text).
+-- papel: 'admin_condominio' (default) owns condominiums; 'admin_software' manages the users.
+INSERT INTO `utilizadores` (`id_utilizador`, `nome`, `email`, `password_hash`, `papel`, `consentimento_em`) VALUES
+(1, 'Utilizador Demo', 'demo@condotransparente.pt', '$2b$10$UJVfK/1V4ZHIsTq.iS1G6egydoEtQuZoUaRifo/L41oqC9c6mUFEO', 'admin_condominio', NOW()),
+(2, 'Administrador do Software', 'admin@condotransparente.pt', '$2b$10$FWOruhLVCEb/9LU6LQFMU.nCchkPnC0isR1Qvt87RvJA6sMyGFory', 'admin_software', NOW());
 
 INSERT INTO `condominios` (`id_condominio`, `id_utilizador`, `nome`, `morada`) VALUES
 (1, 1, 'Edifício Flores', 'Rua das Flores 25, 4425-123 Maia'),

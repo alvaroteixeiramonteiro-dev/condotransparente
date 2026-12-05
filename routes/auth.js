@@ -83,7 +83,7 @@ router.post('/login', async (req, res, next) => {
  
     // 1. Look the user up by email
     const [linhas] = await db.query(
-        'SELECT id_utilizador, nome, password_hash FROM utilizadores WHERE email = ?',
+        'SELECT id_utilizador, nome, password_hash, papel FROM utilizadores WHERE email = ?',
         [email]
     );
     const utilizador = linhas[0]; // undefined if the email does not exist
@@ -98,9 +98,11 @@ router.post('/login', async (req, res, next) => {
     // This prevents session fixation (reusing an id set before the login).
     req.session.regenerate((err) => {
         if (err) return next(err);
-        req.session.utilizador = { id: utilizador.id_utilizador, nome: utilizador.nome };
+        // The role goes into the session too, so the access checks do not need a query
+        req.session.utilizador = { id: utilizador.id_utilizador, nome: utilizador.nome, papel: utilizador.papel };
         req.session.msg = { tipo: 'sucesso', texto: `Sessão iniciada. Bem-vindo, ${utilizador.nome}!` };
-        res.redirect('/condominios'); // Straight to the main working page
+        // Straight to the main working page of each role
+        res.redirect(utilizador.papel === 'admin_software' ? '/admin/utilizadores' : '/condominios');
     });
 });
  

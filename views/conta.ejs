@@ -1,5 +1,5 @@
 <%# Account page: the personal data the application keeps about the user. Rendered by GET /conta. %>
-<%# Variables from routes/conta.js: titulo (page title), conta (nome, email, consentimento_em, criado_em) and totais (condominios, ocorrencias). %>
+<%# Variables from routes/conta.js: titulo (page title), conta (nome, email, papel, consentimento_em, criado_em) and totais (condominios, ocorrencias). %>
 <%# Note: "utilizador" (used by the header) is the session user; the data stored in the database is in "conta". %>
 <%- include('partials/cabecalho') %>
 
@@ -11,14 +11,19 @@
         <dd><%= conta.nome %></dd>
         <dt>Email</dt>
         <dd><%= conta.email %></dd>
+        <dt>Perfil</dt>
+        <dd><%= conta.papel === 'admin_software' ? 'Administrador do software' : 'Administrador de condomínio' %></dd>
         <dt>Consentimento dado em</dt>
         <dd><%= conta.consentimento_em.toLocaleString('pt-PT') %></dd>
         <dt>Conta criada em</dt>
         <dd><%= conta.criado_em.toLocaleString('pt-PT') %></dd>
-        <dt>Condomínios</dt>
-        <dd><%= totais.condominios %></dd>
-        <dt>Ocorrências</dt>
-        <dd><%= totais.ocorrencias %></dd>
+        <%# The software administrator has no condominiums, so these totals only make sense for the other role %>
+        <% if (conta.papel !== 'admin_software') { %>
+            <dt>Condomínios</dt>
+            <dd><%= totais.condominios %></dd>
+            <dt>Ocorrências</dt>
+            <dd><%= totais.ocorrencias %></dd>
+        <% } %>
     </dl>
 
     <div class="acoes">

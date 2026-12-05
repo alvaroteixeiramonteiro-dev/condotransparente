@@ -46,6 +46,7 @@ app.use('/', require('./routes/auth')); // Registration, login and logout (route
 app.use('/condominios', require('./routes/condominios')); // Condominiums list and CRUD (routes/condominios.js)
 app.use('/ocorrencias', require('./routes/ocorrencias')); // Occurrences (routes/ocorrencias.js)
 app.use('/conta', require('./routes/conta')); // Account management routes (routes/conta.js)
+app.use('/admin', require('./routes/admin')); // Software administrator: user management (routes/admin.js)
 // Any new router is added here, one per commit, as each routes/*.js file is created.
  
 // 4. No route matched: page not found

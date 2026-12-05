@@ -1,0 +1,11 @@
+<%# Shown when a logged-in user opens a page that is not for their role (see middleware/papel.js). %>
+<%- include('partials/cabecalho') %>
+
+<h1><%= titulo %></h1>
+
+<div class="vazio">
+    <p>Não tem permissão para ver esta página.</p>
+    <a href="/" class="btn">Voltar à página inicial</a>
+</div>
+
+<%- include('partials/rodape') %>

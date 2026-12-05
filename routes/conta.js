@@ -16,7 +16,7 @@ const bcrypt = require('bcryptjs'); // Password hashing (bcrypt algorithm, pure 
 router.get('/', async (req, res) => {
     // 1. The user's own data (right of access)
     const [linhas] = await db.query(
-        `SELECT nome, email, consentimento_em, criado_em FROM utilizadores WHERE id_utilizador = ?`,
+        `SELECT nome, email, papel, consentimento_em, criado_em FROM utilizadores WHERE id_utilizador = ?`,
         [req.session.utilizador.id]
     );
 
@@ -50,7 +50,7 @@ router.post('/apagar', async (req, res, next) => {
 
     // 1. The stored hash of the logged-in user
     const [linhas] = await db.query(
-        'SELECT password_hash FROM utilizadores WHERE id_utilizador = ?',
+        'SELECT password_hash, papel FROM utilizadores WHERE id_utilizador = ?',
         [req.session.utilizador.id]
     );
 
@@ -68,7 +68,16 @@ router.post('/apagar', async (req, res, next) => {
         return res.redirect('/conta');
     }
 
-    // 3. Delete in a transaction: either everything is deleted or nothing is.
+    // 3. The last software administrator cannot be deleted: nobody would be able to manage the users.
+    if (linhas[0].papel === 'admin_software') {
+        const [[{ total }]] = await db.query("SELECT COUNT(*) AS total FROM utilizadores WHERE papel = 'admin_software'");
+        if (total <= 1) {
+            req.session.msg = { tipo: 'erro', texto: 'Esta é a única conta de administrador do software, por isso não pode ser apagada.' };
+            return res.redirect('/conta');
+        }
+    }
+
+    // 4. Delete in a transaction: either everything is deleted or nothing is.
     // Two queries are needed: the occurrences (RESTRICT) must go before the user.
     const ligacao = await db.getConnection(); // one dedicated connection: a transaction lives in one
     try {
@@ -90,7 +99,7 @@ router.post('/apagar', async (req, res, next) => {
         ligacao.release(); // ALWAYS give the connection back to the pool
     }
 
-    // 4. Throw away the old session and start an empty one, which only carries the message
+    // 5. Throw away the old session and start an empty one, which only carries the message
     req.session.regenerate((err) => {
         if (err) return next(err);
         req.session.msg = { tipo: 'sucesso', texto: 'A conta foi apagada. Os seus dados foram removidos.' };

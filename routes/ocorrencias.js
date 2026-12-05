@@ -3,11 +3,14 @@
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
+const exigirPapel = require('../middleware/papel'); // Role-based access control
 
 const router = express.Router();
 
-// Every route in this file requires a logged-in user
+// Every route in this file requires a logged-in condominium administrator.
+// The software administrator only manages users and never sees condominiums or occurrences.
 router.use(exigirLogin);
+router.use(exigirPapel('admin_condominio'));
 
 // Allowed values of the estado column. They must match the ENUM in condotransparente.sql exactly.
 // Used to ignore invalid filter values and to validate the create and edit forms.

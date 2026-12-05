@@ -3,11 +3,14 @@
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
+const exigirPapel = require('../middleware/papel'); // Role-based access control
 
 const router = express.Router();
 
-// Every route in this file requires a logged-in user
+// Every route in this file requires a logged-in condominium administrator.
+// The software administrator only manages users and never sees condominiums or occurrences.
 router.use(exigirLogin);
+router.use(exigirPapel('admin_condominio'));
 
 // Reads the form fields into an object, without spaces at the ends.
 // The owner (id_utilizador) is NOT read here: it always comes from the session.

@@ -25,7 +25,12 @@
             </div>
             <%# Right side: main navigation. The link of the current section gets aria-current="page". %>
             <nav aria-label="Navegação principal">
-                <% if (utilizador) { %>
+                <% if (utilizador && utilizador.papel === 'admin_software') { %>
+                    <%# Software administrator: only the user management and the own account %>
+                    <a href="/admin/utilizadores"<%- ativo('/admin') %>>Utilizadores</a>
+                    <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
+                    <a href="/logout">Sair</a>
+                <% } else if (utilizador) { %>
                     <a href="/condominios"<%- ativo('/condominios') %>>Condomínios</a>
                     <a href="/ocorrencias"<%- ativo('/ocorrencias') %>>Ocorrências</a>
                     <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
