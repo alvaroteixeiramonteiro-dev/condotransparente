@@ -1,0 +1,137 @@
+<%# Dashboard of a condominium administrator. Rendered by GET / (routes/painel.js) for this role. %>
+<%# Variables: titulo (page title), condominios (how many the user has), totais (pendentes, em_curso, resolvidas,
+    urgentes) and porTratar (the occurrences that need attention: id_ocorrencia, titulo, prioridade, estado,
+    data_registo, condominio). Everything belongs to the logged-in user. %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Painel</h1>
+
+<% if (condominios === 0) { %>
+    <%# First steps: nothing else makes sense before the first condominium exists %>
+    <div class="vazio">
+        <h2>Comece por registar um condomínio</h2>
+        <p>Depois de registar o seu primeiro condomínio, poderá registar e acompanhar as ocorrências aqui.</p>
+        <a href="/condominios/novo" class="btn">+ Novo condomínio</a>
+    </div>
+<% } else { %>
+    <% const abertas = totais.pendentes + totais.em_curso; %>
+    <% const total = abertas + totais.resolvidas; %>
+    <p class="lead">
+        <% if (abertas === 0) { %>
+            Tudo em dia: não há ocorrências por tratar.
+        <% } else { %>
+            Tem <%= abertas %> ocorrência<%= abertas === 1 ? '' : 's' %> por tratar.
+        <% } %>
+    </p>
+
+    <%# Main actions %>
+    <div class="acoes painel-acoes">
+        <a href="/ocorrencias/novo" class="btn">+ Nova ocorrência</a>
+        <a href="/ocorrencias" class="btn secundario">Ver as ocorrências</a>
+        <a href="/condominios" class="btn secundario">Ver os condomínios</a>
+    </div>
+
+    <%# The numbers. The status cards link to the occurrences list already filtered by that status
+        (the filter is read in routes/ocorrencias.js with req.query.estado). %>
+    <section aria-labelledby="resumo">
+        <h2 id="resumo" class="so-leitor">Resumo</h2>
+        <ul class="indicadores">
+            <li>
+                <a href="/condominios" class="indicador">
+                    <span class="indicador-rotulo">Condomínios</span>
+                    <span class="indicador-valor"><%= condominios %></span>
+                    <span class="indicador-nota">registados</span>
+                </a>
+            </li>
+            <li>
+                <a href="/ocorrencias?estado=Pendente" class="indicador">
+                    <span class="indicador-rotulo">Pendentes</span>
+                    <span class="indicador-valor"><%= totais.pendentes %></span>
+                    <span class="indicador-nota">por iniciar</span>
+                </a>
+            </li>
+            <li>
+                <a href="/ocorrencias?estado=Em%20curso" class="indicador">
+                    <span class="indicador-rotulo">Em curso</span>
+                    <span class="indicador-valor"><%= totais.em_curso %></span>
+                    <span class="indicador-nota">a ser resolvidas</span>
+                </a>
+            </li>
+            <li>
+                <a href="/ocorrencias?estado=Resolvida" class="indicador">
+                    <span class="indicador-rotulo">Resolvidas</span>
+                    <span class="indicador-valor"><%= totais.resolvidas %></span>
+                    <span class="indicador-nota">concluídas</span>
+                </a>
+            </li>
+            <li>
+                <%# Highlighted when there is something urgent: high priority and not resolved %>
+                <div class="indicador<%= totais.urgentes > 0 ? ' alerta' : '' %>">
+                    <span class="indicador-rotulo">Prioridade alta</span>
+                    <span class="indicador-valor"><%= totais.urgentes %></span>
+                    <span class="indicador-nota">por resolver</span>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <%# Proportion of each status. The bar is only a picture, so it is hidden from screen readers
+        (aria-hidden); the legend below carries the same numbers as text. Each segment grows in
+        proportion to its count (flex-grow). %>
+    <% if (total > 0) { %>
+        <section aria-labelledby="estado-ocorrencias">
+            <h2 id="estado-ocorrencias">Estado das ocorrências</h2>
+            <div class="barra-estado" aria-hidden="true">
+                <%# EJS writes the whole style attribute, so the editor's CSS checker does not flag it.
+                    That output is not escaped, hence Number(). %>
+                <% if (totais.pendentes > 0) { %><span class="seg-pendente" <%- `style="flex-grow: ${Number(totais.pendentes)}"` %>></span><% } %>
+                <% if (totais.em_curso > 0) { %><span class="seg-curso" <%- `style="flex-grow: ${Number(totais.em_curso)}"` %>></span><% } %>
+                <% if (totais.resolvidas > 0) { %><span class="seg-resolvida" <%- `style="flex-grow: ${Number(totais.resolvidas)}"` %>></span><% } %>
+            </div>
+            <ul class="legenda">
+                <li class="leg-pendente"><%= totais.pendentes %> pendente<%= totais.pendentes === 1 ? '' : 's' %></li>
+                <li class="leg-curso"><%= totais.em_curso %> em curso</li>
+                <li class="leg-resolvida"><%= totais.resolvidas %> resolvida<%= totais.resolvidas === 1 ? '' : 's' %></li>
+            </ul>
+        </section>
+    <% } %>
+
+    <%# The occurrences that most need attention (up to 5) %>
+    <section aria-labelledby="por-tratar">
+        <h2 id="por-tratar">Por tratar</h2>
+        <% if (porTratar.length === 0) { %>
+            <div class="vazio">
+                <p>Não há ocorrências por tratar.</p>
+            </div>
+        <% } else { %>
+            <div class="tabela-cartao">
+            <table class="tabela">
+                <caption class="so-leitor">Ocorrências por tratar, das mais urgentes para as menos urgentes</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Título</th>
+                        <th scope="col">Condomínio</th>
+                        <th scope="col">Prioridade</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Data de registo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <% porTratar.forEach(o => { %>
+                    <tr>
+                        <td data-label="Título"><a href="/ocorrencias/<%= o.id_ocorrencia %>"><%= o.titulo %></a></td>
+                        <td data-label="Condomínio"><%= o.condominio %></td>
+                        <td data-label="Prioridade"><span class="etiqueta" data-valor="<%= o.prioridade %>"><%= o.prioridade %></span></td>
+                        <td data-label="Estado"><span class="etiqueta" data-valor="<%= o.estado %>"><%= o.estado %></span></td>
+                        <td data-label="Data de registo" class="data"><%= o.data_registo.toLocaleDateString('pt-PT') %></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+            </div>
+            <p class="ver-mais"><a href="/ocorrencias">Ver todas as ocorrências</a></p>
+        <% } %>
+    </section>
+<% } %>
+
+<%- include('../partials/rodape') %>

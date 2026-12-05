@@ -488,6 +488,7 @@ button.perigo:hover,
 /* Edit link and delete form side by side */
 .acoes {
     display: flex;
+    flex-wrap: wrap; /* on narrow screens the buttons go to the next line instead of overflowing */
     gap: 10px;
     align-items: center;
 }
@@ -769,6 +770,130 @@ button.perigo:hover,
 .etiqueta[data-valor="Resolvida"]::before { content: "✓"; content: "✓" / ""; }
 .etiqueta[data-valor="admin_software"]::before   { content: "★"; content: "★" / ""; }
 .etiqueta[data-valor="admin_condominio"]::before { content: "⌂"; content: "⌂" / ""; }
+
+/* Dashboard (home page of a logged-in user) */
+.lead {
+    margin: -0.5rem 0 1.25rem;
+    font-size: 1.05rem;
+    color: var(--texto-suave);
+}
+
+.painel-acoes {
+    margin-bottom: 1.5rem;
+}
+
+/* Number cards: as many per row as fit */
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+}
+
+.indicador {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1rem 1.25rem;
+    color: var(--texto);
+    text-decoration: none;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-md);
+    box-shadow: var(--sombra-sm);
+}
+
+a.indicador:hover {
+    border-color: var(--cor-principal);
+}
+
+.indicador-rotulo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+}
+
+.indicador-valor {
+    margin: 0.25rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.indicador-nota {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+/* Cards that ask for attention: urgent (red) and to follow up (amber) */
+.indicador.alerta {
+    background: var(--erro-fundo);
+    border-color: var(--erro-borda);
+}
+
+.indicador.alerta .indicador-valor {
+    color: var(--erro-texto);
+}
+
+.indicador.atencao {
+    background: var(--aviso-fundo);
+    border-color: var(--aviso-borda);
+}
+
+.indicador.atencao .indicador-valor {
+    color: var(--aviso-texto);
+}
+
+/* Status bar: one segment per status, as wide as its count */
+.barra-estado {
+    display: flex;
+    height: 0.75rem;
+    margin: 0.5rem 0 0.75rem;
+    overflow: hidden;
+    background: var(--borda);
+    border-radius: var(--raio-pilula);
+}
+
+.barra-estado span {
+    min-width: 6px;
+}
+
+.seg-pendente  { background: var(--aviso-texto); }
+.seg-curso     { background: var(--info-texto); }
+.seg-resolvida { background: var(--sucesso-texto); }
+
+.legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+}
+
+/* The colored dot in front of each legend item */
+.legenda li::before {
+    content: "";
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+}
+
+.leg-pendente::before  { background: var(--aviso-texto); }
+.leg-curso::before     { background: var(--info-texto); }
+.leg-resolvida::before { background: var(--sucesso-texto); }
+
+/* Link under a dashboard table */
+.ver-mais {
+    margin: 0.75rem 0 2rem;
+    text-align: right;
+}
 
 /* 11. Small screens
    All the rules for narrow screens stay together, at the end of the file, so that

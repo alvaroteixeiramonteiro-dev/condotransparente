@@ -101,8 +101,7 @@ router.post('/login', async (req, res, next) => {
         // The role goes into the session too, so the access checks do not need a query
         req.session.utilizador = { id: utilizador.id_utilizador, nome: utilizador.nome, papel: utilizador.papel };
         req.session.msg = { tipo: 'sucesso', texto: `Sessão iniciada. Bem-vindo, ${utilizador.nome}!` };
-        // Straight to the main working page of each role
-        res.redirect(utilizador.papel === 'admin_software' ? '/admin/utilizadores' : '/condominios');
+        res.redirect('/'); // The home page is the dashboard of each role
     });
 });
  

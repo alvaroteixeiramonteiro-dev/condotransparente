@@ -1,0 +1,84 @@
+<%# Dashboard of the software administrator. Rendered by GET / (routes/painel.js) for this role. %>
+<%# Variables: titulo (page title), totais (total, condominio, software, novos), sem_condominios (number)
+    and recentes (the newest users: id_utilizador, nome, email, papel, criado_em).
+    This role only sees statistics about the users, never condominiums or occurrences. %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Painel</h1>
+<p class="lead">Resumo das contas da plataforma.</p>
+
+<%# Main actions %>
+<div class="acoes painel-acoes">
+    <a href="/admin/utilizadores/novo" class="btn">+ Novo utilizador</a>
+    <a href="/admin/utilizadores" class="btn secundario">Ver todos os utilizadores</a>
+</div>
+
+<%# The numbers. A list of cards; the first one is a link to the full list. %>
+<section aria-labelledby="resumo">
+    <h2 id="resumo" class="so-leitor">Resumo</h2>
+    <ul class="indicadores">
+        <li>
+            <a href="/admin/utilizadores" class="indicador">
+                <span class="indicador-rotulo">Utilizadores</span>
+                <span class="indicador-valor"><%= totais.total %></span>
+                <span class="indicador-nota">contas registadas</span>
+            </a>
+        </li>
+        <li>
+            <div class="indicador">
+                <span class="indicador-rotulo">Administradores de condomínio</span>
+                <span class="indicador-valor"><%= totais.condominio %></span>
+                <span class="indicador-nota"><%= totais.software %> de software</span>
+            </div>
+        </li>
+        <li>
+            <div class="indicador">
+                <span class="indicador-rotulo">Novos</span>
+                <span class="indicador-valor"><%= totais.novos %></span>
+                <span class="indicador-nota">nos últimos 30 dias</span>
+            </div>
+        </li>
+        <li>
+            <%# Highlighted when there is something to follow up: accounts that never registered a condominium %>
+            <div class="indicador<%= sem_condominios > 0 ? ' atencao' : '' %>">
+                <span class="indicador-rotulo">Sem condomínios</span>
+                <span class="indicador-valor"><%= sem_condominios %></span>
+                <span class="indicador-nota">ainda sem nenhum registado</span>
+            </div>
+        </li>
+    </ul>
+</section>
+
+<%# The newest accounts, same table card as the other lists %>
+<section aria-labelledby="recentes">
+    <h2 id="recentes">Últimos utilizadores registados</h2>
+    <div class="tabela-cartao">
+    <table class="tabela">
+        <caption class="so-leitor">Últimos utilizadores registados</caption>
+        <thead>
+            <tr>
+                <th scope="col">Utilizador</th>
+                <th scope="col">Perfil</th>
+                <th scope="col">Criado em</th>
+            </tr>
+        </thead>
+        <tbody>
+        <% recentes.forEach(u => { %>
+            <tr>
+                <td data-label="Utilizador">
+                    <%= u.nome %>
+                    <% if (u.id_utilizador === utilizador.id) { %><span class="nota">(você)</span><% } %>
+                    <span class="sublinha"><%= u.email %></span>
+                </td>
+                <td data-label="Perfil">
+                    <span class="etiqueta" data-valor="<%= u.papel %>"><%= u.papel === 'admin_software' ? 'Software' : 'Condomínio' %></span>
+                </td>
+                <td data-label="Criado em" class="data"><%= u.criado_em.toLocaleDateString('pt-PT') %></td>
+            </tr>
+        <% }) %>
+        </tbody>
+    </table>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>

@@ -60,14 +60,11 @@ app.use((req, res, next) => {
 });
  
 // 4. Routes
-app.get('/', (req, res) => {
-    res.render('index', { titulo: 'Início' });
-});
- 
 app.get('/privacidade', (req, res) => {
     res.render('privacidade', { titulo: 'Política de privacidade' });
 });
  
+app.use('/', require('./routes/painel')); // Home page: landing page or dashboard (routes/painel.js)
 app.use('/', require('./routes/auth')); // Registration, login and logout (routes/auth.js)
 app.use('/condominios', require('./routes/condominios')); // Condominiums list and CRUD (routes/condominios.js)
 app.use('/ocorrencias', require('./routes/ocorrencias')); // Occurrences (routes/ocorrencias.js)
