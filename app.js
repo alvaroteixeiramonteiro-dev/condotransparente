@@ -2,6 +2,7 @@
 require('dotenv').config({ quiet: true });
 const express = require('express'); // Express framework for building web applications
 const session = require('express-session'); // Middleware for managing user sessions
+const db = require('./db'); // MySQL connection pool (used to check the logged-in user on each request)
  
 const app = express(); // Create an instance of the Express application
 const PORTA = process.env.PORTA || 3000; // Server port, defaulting to 3000 if not set in .env
@@ -24,7 +25,32 @@ app.use(session({
     // In production with HTTPS, also set secure: true
 }));
  
-// 2. Data available in ALL views (also before the routes)
+// 2. Check the logged-in user against the database on EVERY page request.
+// The session only keeps the user's id; the name and the role are read again here, so a change
+// made by the software administrator (new role, new name) takes effect on the next click, and
+// a user who was deleted can no longer use a session that was opened before.
+// (The static files above never reach this point, so they cost no query.)
+app.use(async (req, res, next) => {
+    const sessao = req.session.utilizador;
+    if (!sessao) {
+        return next(); // Nobody logged in: nothing to check
+    }
+    const [linhas] = await db.query('SELECT nome, papel FROM utilizadores WHERE id_utilizador = ?', [sessao.id]);
+    if (linhas.length === 0) {
+        // The account no longer exists: throw the session away and go to the login
+        return req.session.regenerate((err) => {
+            if (err) return next(err);
+            req.session.msg = { tipo: 'erro', texto: 'A sua conta já não existe. A sessão foi terminada.' };
+            res.redirect('/login');
+        });
+    }
+    // The account exists: refresh what may have changed since the login
+    sessao.nome = linhas[0].nome;
+    sessao.papel = linhas[0].papel;
+    next();
+});
+
+// 3. Data available in ALL views (also before the routes)
 app.use((req, res, next) => {
     res.locals.utilizador = req.session.utilizador || null; // Logged-in user, or null
     res.locals.caminho = req.path; // Current path, used by the header to mark the active link
@@ -33,7 +59,7 @@ app.use((req, res, next) => {
     next(); // Proceed to the next middleware or route handler
 });
  
-// 3. Routes
+// 4. Routes
 app.get('/', (req, res) => {
     res.render('index', { titulo: 'Início' });
 });
@@ -49,12 +75,12 @@ app.use('/conta', require('./routes/conta')); // Account management routes (rout
 app.use('/admin', require('./routes/admin')); // Software administrator: user management (routes/admin.js)
 // Any new router is added here, one per commit, as each routes/*.js file is created.
  
-// 4. No route matched: page not found
+// 5. No route matched: page not found
 app.use((req, res) => {
     res.status(404).render('404', { titulo: 'Página não encontrada' });
 });
  
-// 5. Unexpected error in a route: log the details, show only a generic message
+// 6. Unexpected error in a route: log the details, show only a generic message
 app.use((err, req, res, next) => {
     console.error(err);
     res.status(500).send('Ocorreu um erro no servidor.');
