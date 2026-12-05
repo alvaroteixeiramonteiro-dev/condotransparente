@@ -1,6 +1,5 @@
 // Software administrator router: user management (condominium administrators).
 // Every route in this file is only for the software administrator.
-// The delete route is added here in the next step.
 const express = require('express');
 const bcrypt = require('bcryptjs'); // Password hashing (bcrypt algorithm, pure JavaScript)
 const db = require('../db'); // MySQL connection pool
@@ -224,6 +223,98 @@ router.post('/utilizadores/:id/editar', async (req, res) => {
     }
 
     req.session.msg = { tipo: 'sucesso', texto: 'Utilizador atualizado.' };
+    res.redirect('/admin/utilizadores');
+});
+
+// ---------- Delete ----------
+
+// How many condominiums and occurrences a user has (shown before the deletion).
+// LEFT JOIN keeps condominiums without occurrences; COUNT(DISTINCT ...) counts each
+// condominium once, even when it has several occurrences.
+async function contarDados(id) {
+    const [[totais]] = await db.query(
+        `SELECT COUNT(DISTINCT c.id_condominio) AS condominios, COUNT(o.id_ocorrencia) AS ocorrencias
+         FROM condominios c
+         LEFT JOIN ocorrencias o ON o.id_condominio = c.id_condominio
+         WHERE c.id_utilizador = ?`,
+        [id]
+    );
+    return totais;
+}
+
+// GET /admin/utilizadores/:id/apagar - confirmation page. It changes nothing: it shows what would be
+// deleted and asks for the administrator's password. The deletion itself is a POST.
+router.get('/utilizadores/:id/apagar', async (req, res) => {
+    const alvo = await procurarUtilizador(req.params.id);
+    if (!alvo) {
+        req.session.msg = { tipo: 'erro', texto: 'O utilizador não existe.' };
+        return res.redirect('/admin/utilizadores');
+    }
+    // Your own account is deleted from the account page, which also protects the last software administrator
+    if (alvo.id_utilizador === req.session.utilizador.id) {
+        req.session.msg = { tipo: 'erro', texto: 'Não pode apagar a sua própria conta aqui. Use a página "A minha conta".' };
+        return res.redirect('/admin/utilizadores');
+    }
+    res.render('admin/apagar', {
+        titulo: 'Apagar utilizador',
+        alvo,
+        totais: await contarDados(alvo.id_utilizador),
+        erros: [],
+    });
+});
+
+// POST /admin/utilizadores/:id/apagar - deletes the user and ALL their data, after checking the
+// password of the administrator who is doing it (not the password of the user being deleted).
+router.post('/utilizadores/:id/apagar', async (req, res) => {
+    const alvo = await procurarUtilizador(req.params.id);
+    if (!alvo) {
+        req.session.msg = { tipo: 'erro', texto: 'O utilizador não existe.' };
+        return res.redirect('/admin/utilizadores');
+    }
+    if (alvo.id_utilizador === req.session.utilizador.id) {
+        req.session.msg = { tipo: 'erro', texto: 'Não pode apagar a sua própria conta aqui. Use a página "A minha conta".' };
+        return res.redirect('/admin/utilizadores');
+    }
+
+    // The password is NOT trimmed: spaces are part of it
+    const password = req.body.password || '';
+    const [linhas] = await db.query(
+        'SELECT password_hash FROM utilizadores WHERE id_utilizador = ?',
+        [req.session.utilizador.id]
+    );
+    // linhas[0] always exists: app.js has just checked that the logged-in account exists.
+    // "return" stops THIS route, so a wrong password never reaches the delete.
+    if (!(await bcrypt.compare(password, linhas[0].password_hash))) {
+        return res.render('admin/apagar', {
+            titulo: 'Apagar utilizador',
+            alvo,
+            totais: await contarDados(alvo.id_utilizador),
+            erros: ['A sua password está incorreta. O utilizador não foi apagado.'],
+        });
+    }
+
+    // Delete in a transaction: either everything is deleted or nothing is.
+    // The occurrences (RESTRICT) must go before the user; the condominiums go with the
+    // user, because of ON DELETE CASCADE.
+    const ligacao = await db.getConnection(); // one dedicated connection: a transaction lives in one
+    try {
+        await ligacao.beginTransaction();
+        await ligacao.query(
+            `DELETE o FROM ocorrencias o
+             JOIN condominios c ON c.id_condominio = o.id_condominio
+             WHERE c.id_utilizador = ?`,
+            [alvo.id_utilizador]
+        );
+        await ligacao.query('DELETE FROM utilizadores WHERE id_utilizador = ?', [alvo.id_utilizador]);
+        await ligacao.commit(); // everything worked: make it permanent
+    } catch (err) {
+        await ligacao.rollback(); // something failed: undo everything
+        throw err; // Express 5 sends it to the 500 handler
+    } finally {
+        ligacao.release(); // ALWAYS give the connection back to the pool
+    }
+
+    req.session.msg = { tipo: 'sucesso', texto: 'Utilizador apagado.' };
     res.redirect('/admin/utilizadores');
 });
 

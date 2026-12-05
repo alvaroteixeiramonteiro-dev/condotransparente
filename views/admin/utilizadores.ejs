@@ -18,8 +18,7 @@
     <caption class="so-leitor">Lista de utilizadores</caption>
     <thead>
         <tr>
-            <th scope="col">Nome</th>
-            <th scope="col">Email</th>
+            <th scope="col">Utilizador</th>
             <th scope="col">Perfil</th>
             <th scope="col">Criado em</th>
             <th scope="col" class="numero">Condomínios</th>
@@ -30,12 +29,13 @@
     <%# One row per user: everything between forEach and }) repeats. %>
     <% utilizadores.forEach(u => { %>
         <tr>
-            <td data-label="Nome">
+            <%# Name and email share one cell (the email in small grey text below), so the table fits. %>
+            <td data-label="Utilizador">
                 <%= u.nome %>
                 <%# Marks the row of the logged-in user, so the software administrator can recognise their own account %>
                 <% if (u.id_utilizador === utilizador.id) { %><span class="nota">(você)</span><% } %>
+                <span class="sublinha"><%= u.email %></span>
             </td>
-            <td data-label="Email"><%= u.email %></td>
             <%# The role is stored as a code (admin_software); the badge shows it in words.
                 data-valor picks the color and the icon in the CSS. %>
             <td data-label="Perfil">
@@ -47,6 +47,10 @@
             <td>
                 <div class="acoes">
                     <a href="/admin/utilizadores/<%= u.id_utilizador %>/editar" class="btn secundario pequeno">Editar</a>
+                    <%# No delete button on your own row: your own account is deleted from "A minha conta" %>
+                    <% if (u.id_utilizador !== utilizador.id) { %>
+                        <a href="/admin/utilizadores/<%= u.id_utilizador %>/apagar" class="btn perigo pequeno">Apagar</a>
+                    <% } %>
                 </div>
             </td>
         </tr>

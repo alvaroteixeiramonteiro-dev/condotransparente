@@ -1,0 +1,38 @@
+<%# Confirmation page to delete a user. Rendered by GET /admin/utilizadores/:id/apagar and by the POST when the password is wrong. %>
+<%# Variables from routes/admin.js: titulo (page title), alvo (the user to delete: id_utilizador, nome, email, papel),
+    totais (condominios, ocorrencias of that user) and erros (array). "utilizador" (header) is the logged-in administrator. %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Apagar utilizador</h1>
+
+<%# Server-side validation errors (empty list = nothing shown) %>
+<%- include('../partials/erros') %>
+
+<section class="ficha zona-perigo">
+    <h2><%= alvo.nome %></h2>
+    <dl>
+        <dt>Email</dt>
+        <dd><%= alvo.email %></dd>
+        <dt>Perfil</dt>
+        <dd><%= alvo.papel === 'admin_software' ? 'Administrador do software' : 'Administrador de condomínio' %></dd>
+        <dt>Condomínios</dt>
+        <dd><%= totais.condominios %></dd>
+        <dt>Ocorrências</dt>
+        <dd><%= totais.ocorrencias %></dd>
+    </dl>
+
+    <p>Esta ação é irreversível: a conta, todos os condomínios e todas as ocorrências deste utilizador serão apagados.</p>
+
+    <%# The password of the administrator is asked to confirm. id: used by validacao.js. %>
+    <form action="/admin/utilizadores/<%= alvo.id_utilizador %>/apagar" method="post" id="form-principal" class="formulario" novalidate>
+        <label for="password">A sua password (para confirmar)</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+
+        <div class="acoes">
+            <button type="submit" class="perigo">Apagar definitivamente</button>
+            <a href="/admin/utilizadores" class="btn secundario">Cancelar</a>
+        </div>
+    </form>
+</section>
+
+<%- include('../partials/rodape') %>

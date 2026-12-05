@@ -744,6 +744,14 @@ button.perigo:hover,
     border-color: var(--info-borda);
 }
 
+/* Second line inside a table cell (for example the email under a name) */
+.tabela .sublinha {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+    overflow-wrap: anywhere;
+}
+
 /* Small grey note next to a name, for example "(você)" */
 .nota {
     margin-left: 0.25rem;
