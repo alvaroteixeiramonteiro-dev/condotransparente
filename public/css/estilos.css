@@ -323,6 +323,8 @@ button.perigo:hover,
 .formulario input[type="email"],
 .formulario input[type="password"],
 .formulario input[type="search"],
+.formulario input[type="date"],
+.formulario input[type="time"],
 .formulario select,
 .formulario textarea {
     width: 100%;

@@ -1,0 +1,33 @@
+<%# Form to create or edit an event. Rendered by GET/POST /eventos/novo and by GET/POST /eventos/:id/editar. %>
+<%# Variables from routes/eventos.js: titulo (page title), acao (where the form is sent), evento (titulo, descricao,
+    dia as "YYYY-MM-DD", hora as "HH:MM" or empty) and erros (array). %>
+<%- include('../partials/cabecalho') %>
+<h1><%= titulo %></h1>
+
+<%# Server-side validation errors (empty list = nothing shown) %>
+<%- include('../partials/erros') %>
+
+<%# method="post": the data goes in the request body. action: the route that receives it.
+    id: used by validacao.js. novalidate: our own messages replace the browser's. %>
+<form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+    <label for="titulo">Título</label>
+    <input type="text" id="titulo" name="titulo" maxlength="120" required data-minimo="3" autocomplete="off" value="<%= evento.titulo %>">
+
+    <%# type="date" gives a date picker and sends YYYY-MM-DD. The server checks that the date exists. %>
+    <label for="dia">Data</label>
+    <input type="date" id="dia" name="dia" required value="<%= evento.dia %>">
+
+    <%# type="time" sends HH:MM. Optional: without it the event lasts the whole day. %>
+    <label for="hora">Hora</label>
+    <input type="time" id="hora" name="hora" aria-describedby="ajuda-hora" value="<%= evento.hora %>">
+    <p class="ajuda" id="ajuda-hora">Opcional. Sem hora, o evento conta como dia inteiro.</p>
+
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" rows="4" maxlength="1000"><%= evento.descricao %></textarea>
+
+    <div class="acoes">
+        <button type="submit">Guardar</button>
+        <a href="/eventos" class="btn secundario">Cancelar</a>
+    </div>
+</form>
+<%- include('../partials/rodape') %>

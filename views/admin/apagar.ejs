@@ -21,7 +21,7 @@
         <dd><%= totais.ocorrencias %></dd>
     </dl>
 
-    <p>Esta ação é irreversível: a conta, todos os condomínios e todas as ocorrências deste utilizador serão apagados.</p>
+    <p>Esta ação é irreversível: a conta, todos os condomínios, todas as ocorrências e todos os eventos da agenda deste utilizador serão apagados.</p>
 
     <%# The password of the administrator is asked to confirm. id: used by validacao.js. %>
     <form action="/admin/utilizadores/<%= alvo.id_utilizador %>/apagar" method="post" id="form-principal" class="formulario" novalidate>

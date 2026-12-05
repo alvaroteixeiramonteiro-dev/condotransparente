@@ -46,6 +46,20 @@ CREATE TABLE `ocorrencias` (
   REFERENCES condominios(id_condominio) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Agenda: the own events of a condominium administrator (meetings, inspections, deadlines).
+-- hora_inicio is optional: without it the event lasts the whole day.
+-- Deleting a user deletes their events (ON DELETE CASCADE).
+CREATE TABLE `eventos` (
+  `id_evento` int AUTO_INCREMENT PRIMARY KEY,
+  `id_utilizador` int NOT NULL,
+  `titulo` varchar(120) NOT NULL,
+  `descricao` text NULL,
+  `data_evento` date NOT NULL,
+  `hora_inicio` time NULL,
+  CONSTRAINT fk_eventos_utilizadores FOREIGN KEY (id_utilizador)
+  REFERENCES utilizadores(id_utilizador) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================
 -- Demo data
 -- ============================================================
@@ -67,3 +81,11 @@ INSERT INTO `ocorrencias` (`id_condominio`, `titulo`, `descricao`, `prioridade`,
 (2, 'Portão da garagem não fecha', NULL, 'Alta', 'Pendente', '2026-12-01 17:30:00'),
 (2, 'Limpeza das escadas', 'Reforçar a limpeza das escadas aos fins de semana.', 'Baixa', 'Resolvida', '2026-11-25 10:00:00'),
 (2, 'Interfone sem som', 'O interfone do 3.º esquerdo deixou de funcionar.', 'Média', 'Em curso', '2026-11-27 14:20:00');
+
+-- Demo events. The dates are relative to the day the script is imported (CURDATE),
+-- so the agenda always shows past and upcoming events.
+INSERT INTO `eventos` (`id_utilizador`, `titulo`, `descricao`, `data_evento`, `hora_inicio`) VALUES
+(1, 'Reunião com a empresa de limpeza', 'Rever o plano de limpeza das escadas.', DATE_ADD(CURDATE(), INTERVAL -2 DAY), '15:00:00'),
+(1, 'Inspeção anual do elevador', 'Acompanhar o técnico no Edifício Flores.', DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:30:00'),
+(1, 'Assembleia de condóminos', 'Ordem de trabalhos: obras na garagem e orçamento do próximo ano.', DATE_ADD(CURDATE(), INTERVAL 10 DAY), '19:00:00'),
+(1, 'Renovação do seguro do condomínio', NULL, DATE_ADD(CURDATE(), INTERVAL 18 DAY), NULL);

@@ -1,0 +1,81 @@
+<%# Agenda: the logged-in user's events. Rendered by GET /eventos. %>
+<%# Variables from routes/eventos.js: titulo (page title), eventos (array of rows: id_evento, titulo, descricao,
+    dia as "YYYY-MM-DD" and hora as "HH:MM" or null) and passados (true when showing the past events). %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Agenda</h1>
+
+<%# Bar with the "new" button, the switch between upcoming and past events, and the total %>
+<div class="barra">
+    <div class="acoes">
+        <a href="/eventos/novo" class="btn">+ Novo evento</a>
+        <% if (passados) { %>
+            <a href="/eventos" class="btn secundario">Ver os próximos eventos</a>
+        <% } else { %>
+            <a href="/eventos?passados=1" class="btn secundario">Ver os eventos passados</a>
+        <% } %>
+    </div>
+    <span><%= eventos.length %> evento(s) <%= passados ? 'passado(s)' : 'próximo(s)' %></span>
+</div>
+
+<%# No events: say what to do instead of showing an empty table %>
+<% if (eventos.length === 0) { %>
+    <div class="vazio">
+        <% if (passados) { %>
+            <h2>Não tem eventos passados</h2>
+            <p>Os eventos de dias anteriores aparecem aqui.</p>
+            <a href="/eventos" class="btn secundario">Ver os próximos eventos</a>
+        <% } else { %>
+            <h2>Não tem eventos próximos</h2>
+            <p>Registe reuniões, inspeções ou prazos para os ter sempre à vista no painel.</p>
+            <a href="/eventos/novo" class="btn">+ Novo evento</a>
+        <% } %>
+    </div>
+<% } else { %>
+    <div class="tabela-cartao">
+    <table class="tabela">
+        <caption class="so-leitor">Lista de eventos <%= passados ? 'passados' : 'próximos' %></caption>
+        <thead>
+            <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Hora</th>
+                <th scope="col">Evento</th>
+                <th scope="col"><span class="so-leitor">Ações</span></th> <%# This column holds the action buttons; the heading is read by screen readers only %>
+            </tr>
+        </thead>
+        <tbody>
+        <%# One row per event: everything between forEach and }) repeats.
+            "dia" is text (YYYY-MM-DD): split/reverse/join turns it into DD/MM/YYYY. %>
+        <% eventos.forEach(ev => { %>
+            <tr>
+                <td data-label="Data" class="data"><%= ev.dia.split('-').reverse().join('/') %></td>
+                <td data-label="Hora" class="data"><%= ev.hora || 'Dia inteiro' %></td>
+                <td data-label="Evento">
+                    <%# The div keeps title and description together as ONE block on small screens (the cell is a flex row there) %>
+                    <div>
+                        <%= ev.titulo %>
+                        <%# Only the beginning of a long description is shown here; the full text is in the edit form %>
+                        <% if (ev.descricao) { %>
+                            <span class="sublinha"><%= ev.descricao.length > 100 ? ev.descricao.slice(0, 100) + '…' : ev.descricao %></span>
+                        <% } %>
+                    </div>
+                </td>
+                <td>
+                    <div class="acoes">
+                        <a href="/eventos/<%= ev.id_evento %>/editar" class="btn secundario pequeno">Editar</a>
+                        <%# Delete is a POST form (not a link), because it changes data.
+                            onsubmit asks for confirmation: Cancel stops the form from being sent. %>
+                        <form method="post" action="/eventos/<%= ev.id_evento %>/apagar"
+                            onsubmit="return confirm('Apagar este evento?');">
+                            <button type="submit" class="perigo pequeno">Apagar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        <% }) %>
+        </tbody>
+    </table>
+    </div>
+<% } %>
+
+<%- include('../partials/rodape') %>
