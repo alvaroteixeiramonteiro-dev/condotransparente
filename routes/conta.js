@@ -26,19 +26,21 @@ router.get('/', async (req, res) => {
         return res.redirect('/logout');
     }
 
-    // 2. How many condominiums and occurrences the user has.
+    // 2. How many condominiums and occurrences the user has (only a condominium administrator owns any).
     // LEFT JOIN keeps condominiums without occurrences; COUNT(DISTINCT ...) counts each
     // condominium once, even when it has several occurrences.
-    const [totais] = await db.query(
-        `SELECT COUNT(DISTINCT c.id_condominio) AS condominios, COUNT(o.id_ocorrencia) AS ocorrencias
-         FROM condominios c
-         LEFT JOIN ocorrencias o ON o.id_condominio = c.id_condominio
-         WHERE c.id_utilizador = ?`,
-        [req.session.utilizador.id]
-    );
+    let totais = { condominios: 0, ocorrencias: 0 };
+    if (linhas[0].papel === 'admin_condominio') {
+        [[totais]] = await db.query(
+            `SELECT COUNT(DISTINCT c.id_condominio) AS condominios, COUNT(o.id_ocorrencia) AS ocorrencias
+             FROM condominios c
+             LEFT JOIN ocorrencias o ON o.id_condominio = c.id_condominio
+             WHERE c.id_utilizador = ?`,
+            [req.session.utilizador.id]
+        );
+    }
 
-    // Both queries return a list of rows, and each has exactly one: that is why [0]
-    res.render('conta', { titulo: 'A minha conta', conta: linhas[0], totais: totais[0] });
+    res.render('conta', { titulo: 'A minha conta', conta: linhas[0], totais });
 });
 
 // POST /conta/apagar - delete the account and ALL its data (right to erasure, GDPR).
@@ -78,7 +80,7 @@ router.post('/apagar', async (req, res, next) => {
     }
 
     // 4. Delete in a transaction: either everything is deleted or nothing is.
-    // Two queries are needed: the occurrences (RESTRICT) must go before the user.
+    // Three queries are needed: the occurrences and the residents (both RESTRICT on the condominium) must go before the user.
     const ligacao = await db.getConnection(); // one dedicated connection: a transaction lives in one
     try {
         await ligacao.beginTransaction();
@@ -89,7 +91,16 @@ router.post('/apagar', async (req, res, next) => {
              WHERE c.id_utilizador = ?`,
             [req.session.utilizador.id]
         );
-        // 2nd: the user (the condominiums go with it, because of ON DELETE CASCADE)
+        // 2nd: the accounts of the residents of the user's condominiums (their moradores rows go with them, ON DELETE CASCADE).
+        // Without this step the residents would be left with an account that belongs to no condominium.
+        await ligacao.query(
+            `DELETE u FROM utilizadores u
+             JOIN moradores m ON m.id_utilizador = u.id_utilizador
+             JOIN condominios c ON c.id_condominio = m.id_condominio
+             WHERE c.id_utilizador = ?`,
+            [req.session.utilizador.id]
+        );
+        // 3rd: the user (the condominiums go with it, because of ON DELETE CASCADE)
         await ligacao.query('DELETE FROM utilizadores WHERE id_utilizador = ?', [req.session.utilizador.id]);
         await ligacao.commit(); // everything worked: make it permanent
     } catch (err) {

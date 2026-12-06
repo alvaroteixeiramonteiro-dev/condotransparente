@@ -7,6 +7,8 @@
 -- Demo users:
 --   demo@condotransparente.pt  / Demo1234  (condominium administrator)
 --   admin@condotransparente.pt / Admin1234 (software administrator: manages the users)
+--   condomino@condotransparente.pt / Demo1234 (resident of Edifício Flores)
+--   rui@condotransparente.pt / Demo1234 (resident of Condomínio Mira Maia)
 -- ============================================================
 
 SET NAMES utf8mb4;
@@ -20,7 +22,7 @@ CREATE TABLE `utilizadores` (
   `nome` varchar(100) NOT NULL,
   `email` varchar(150) NOT NULL UNIQUE,
   `password_hash` varchar(255) NOT NULL,
-  `papel` enum('admin_condominio', 'admin_software') NOT NULL DEFAULT 'admin_condominio',
+  `papel` enum('admin_condominio', 'admin_software', 'condomino') NOT NULL DEFAULT 'admin_condominio',
   `consentimento_em` datetime NOT NULL,
   `criado_em` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -42,7 +44,25 @@ CREATE TABLE `ocorrencias` (
   `prioridade` enum('Baixa', 'Média', 'Alta') NOT NULL DEFAULT 'Média',
   `estado` enum('Pendente', 'Em curso', 'Resolvida') NOT NULL DEFAULT 'Pendente',
   `data_registo` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `reportada_por` int NULL,
   CONSTRAINT fk_ocorrencias_condominios FOREIGN KEY (id_condominio)
+  REFERENCES condominios(id_condominio) ON DELETE RESTRICT,
+  CONSTRAINT fk_ocorrencias_reportada_por FOREIGN KEY (reportada_por)
+  REFERENCES utilizadores(id_utilizador) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Residents (condóminos). A resident is a user with papel = 'condomino' who belongs to ONE condominium, with
+-- the unit ("fração", for example '3.º Esq.'). id_utilizador is the primary key, so a user can only be in one row.
+-- Deleting the user deletes the row (CASCADE). A condominium with residents cannot be deleted (RESTRICT),
+-- the same rule as for occurrences. ocorrencias.reportada_por says which resident reported an occurrence
+-- (NULL when the administrator registered it, or when the resident account was deleted: SET NULL).
+CREATE TABLE `moradores` (
+  `id_utilizador` int PRIMARY KEY,
+  `id_condominio` int NOT NULL,
+  `fracao` varchar(30) NOT NULL,
+  CONSTRAINT fk_moradores_utilizadores FOREIGN KEY (id_utilizador)
+  REFERENCES utilizadores(id_utilizador) ON DELETE CASCADE,
+  CONSTRAINT fk_moradores_condominios FOREIGN KEY (id_condominio)
   REFERENCES condominios(id_condominio) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -65,14 +85,22 @@ CREATE TABLE `eventos` (
 -- ============================================================
 
 -- Demo users. The passwords are stored as bcrypt hashes (never in plain text).
--- papel: 'admin_condominio' (default) owns condominiums; 'admin_software' manages the users.
+-- papel: 'admin_condominio' (default) owns condominiums; 'admin_software' manages the users;
+-- 'condomino' is a resident of one condominium (see the moradores table).
 INSERT INTO `utilizadores` (`id_utilizador`, `nome`, `email`, `password_hash`, `papel`, `consentimento_em`) VALUES
 (1, 'Utilizador Demo', 'demo@condotransparente.pt', '$2b$10$UJVfK/1V4ZHIsTq.iS1G6egydoEtQuZoUaRifo/L41oqC9c6mUFEO', 'admin_condominio', NOW()),
-(2, 'Administrador do Software', 'admin@condotransparente.pt', '$2b$10$FWOruhLVCEb/9LU6LQFMU.nCchkPnC0isR1Qvt87RvJA6sMyGFory', 'admin_software', NOW());
+(2, 'Administrador do Software', 'admin@condotransparente.pt', '$2b$10$FWOruhLVCEb/9LU6LQFMU.nCchkPnC0isR1Qvt87RvJA6sMyGFory', 'admin_software', NOW()),
+(3, 'Marta Condómina', 'condomino@condotransparente.pt', '$2b$10$UJVfK/1V4ZHIsTq.iS1G6egydoEtQuZoUaRifo/L41oqC9c6mUFEO', 'condomino', NOW()),
+(4, 'Rui Moreira', 'rui@condotransparente.pt', '$2b$10$UJVfK/1V4ZHIsTq.iS1G6egydoEtQuZoUaRifo/L41oqC9c6mUFEO', 'condomino', NOW());
 
 INSERT INTO `condominios` (`id_condominio`, `id_utilizador`, `nome`, `morada`) VALUES
 (1, 1, 'Edifício Flores', 'Rua das Flores 25, 4425-123 Maia'),
 (2, 1, 'Condomínio Mira Maia', 'Avenida da Boa Vista 118, 4470-210 Maia');
+
+-- Demo residents: one in each condominium of the demo administrator (the unit is free text).
+INSERT INTO `moradores` (`id_utilizador`, `id_condominio`, `fracao`) VALUES
+(3, 1, '3.º Esq.'),
+(4, 2, '1.º Dto.');
 
 -- The registration dates are relative to the day the script is imported (NOW), so the demo always
 -- shows occurrences of different ages (and some stalled ones).

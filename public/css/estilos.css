@@ -989,6 +989,7 @@ button.perigo:hover,
 .etiqueta[data-valor="Resolvida"]::before { content: "✓"; content: "✓" / ""; }
 .etiqueta[data-valor="admin_software"]::before   { content: "★"; content: "★" / ""; }
 .etiqueta[data-valor="admin_condominio"]::before { content: "⌂"; content: "⌂" / ""; }
+.etiqueta[data-valor="condomino"]::before        { content: "●"; content: "●" / ""; }
 
 /* Dashboard (home page of a logged-in user) */
 .lead {

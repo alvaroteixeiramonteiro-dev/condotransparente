@@ -28,7 +28,7 @@
             <div class="indicador">
                 <span class="indicador-rotulo">Administradores de condomínio</span>
                 <span class="indicador-valor"><%= totais.condominio %></span>
-                <span class="indicador-nota"><%= totais.software %> de software</span>
+                <span class="indicador-nota"><%= totais.software %> de software e <%= totais.condominos %> condóminos</span>
             </div>
         </li>
         <li>
@@ -71,7 +71,7 @@
                     <span class="sublinha"><%= u.email %></span>
                 </td>
                 <td data-label="Perfil">
-                    <span class="etiqueta" data-valor="<%= u.papel %>"><%= u.papel === 'admin_software' ? 'Software' : 'Condomínio' %></span>
+                    <span class="etiqueta" data-valor="<%= u.papel %>"><%= papeis[u.papel].curto %></span>
                 </td>
                 <td data-label="Criado em" class="data"><%= u.criado_em.toLocaleDateString('pt-PT') %></td>
             </tr>

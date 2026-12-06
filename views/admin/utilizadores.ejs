@@ -39,7 +39,7 @@
             <%# The role is stored as a code (admin_software); the badge shows it in words.
                 data-valor picks the color and the icon in the CSS. %>
             <td data-label="Perfil">
-                <span class="etiqueta" data-valor="<%= u.papel %>"><%= u.papel === 'admin_software' ? 'Software' : 'Condomínio' %></span>
+                <span class="etiqueta" data-valor="<%= u.papel %>"><%= papeis[u.papel].curto %></span>
             </td>
             <td data-label="Criado em" class="data"><%= u.criado_em.toLocaleDateString('pt-PT') %></td>
             <td data-label="Condomínios" class="numero"><%= u.total_condominios %></td>

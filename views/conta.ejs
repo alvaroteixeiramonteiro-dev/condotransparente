@@ -12,13 +12,13 @@
         <dt>Email</dt>
         <dd><%= conta.email %></dd>
         <dt>Perfil</dt>
-        <dd><%= conta.papel === 'admin_software' ? 'Administrador do software' : 'Administrador de condomínio' %></dd>
+        <dd><%= papeis[conta.papel].nome %></dd>
         <dt>Consentimento dado em</dt>
         <dd><%= conta.consentimento_em.toLocaleString('pt-PT') %></dd>
         <dt>Conta criada em</dt>
         <dd><%= conta.criado_em.toLocaleString('pt-PT') %></dd>
-        <%# The software administrator has no condominiums, so these totals only make sense for the other role %>
-        <% if (conta.papel !== 'admin_software') { %>
+        <%# Only a condominium administrator owns condominiums, so only they have these totals %>
+        <% if (conta.papel === 'admin_condominio') { %>
             <dt>Condomínios</dt>
             <dd><%= totais.condominios %></dd>
             <dt>Ocorrências</dt>
@@ -34,7 +34,13 @@
 <%# Danger zone: deleting the account (right to erasure). Handled by POST /conta/apagar. %>
 <section class="ficha zona-perigo">
     <h2>Apagar a conta</h2>
-    <p>Esta ação é irreversível: a sua conta, todos os condomínios, todas as ocorrências e todos os eventos da agenda serão apagados.</p>
+    <% if (conta.papel === 'admin_condominio') { %>
+        <p>Esta ação é irreversível: a sua conta, todos os condomínios, todas as ocorrências, todos os eventos da agenda e as contas dos condóminos dos seus condomínios serão apagados.</p>
+    <% } else if (conta.papel === 'condomino') { %>
+        <p>Esta ação é irreversível: a sua conta será apagada. As ocorrências que reportou ficam no condomínio, sem o seu nome.</p>
+    <% } else { %>
+        <p>Esta ação é irreversível: a sua conta será apagada.</p>
+    <% } %>
 
     <%# The password is asked again to confirm. No data-minimo: this field must not enforce rules. %>
     <%# data-confirmar: public/js/confirmar.js asks for confirmation in a dialog box before sending the form %>

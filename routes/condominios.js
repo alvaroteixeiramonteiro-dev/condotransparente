@@ -166,10 +166,10 @@ router.post('/:id/apagar', async (req, res) => {
             req.session.msg = { tipo: 'sucesso', texto: 'Condomínio apagado.' };
         }
     } catch (err) {
-        // The foreign key of the occurrences has ON DELETE RESTRICT: the database refuses
-        // to delete a condominium that still has occurrences. Any other error is unexpected.
+        // The foreign keys of the occurrences and of the residents have ON DELETE RESTRICT: the database refuses
+        // to delete a condominium that still has either. Any other error is unexpected.
         if (err.code !== 'ER_ROW_IS_REFERENCED_2') throw err;
-        req.session.msg = { tipo: 'erro', texto: 'Não é possível apagar este condomínio, porque tem ocorrências registadas.' };
+        req.session.msg = { tipo: 'erro', texto: 'Não é possível apagar este condomínio, porque tem ocorrências ou condóminos registados.' };
     }
 
     res.redirect('/condominios');

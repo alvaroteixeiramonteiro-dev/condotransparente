@@ -1,7 +1,7 @@
 <%# Form to create or edit a user. Rendered by GET/POST /admin/utilizadores/novo and by
     GET/POST /admin/utilizadores/:id/editar. %>
 <%# Variables from routes/admin.js: titulo (page title), acao (where the form is sent), editar (true when editing),
-    proprio (true when the user being edited is the logged-in one), dados (nome, email, papel of the form)
+    proprio (true when the user being edited is the logged-in one), dados (nome, email, papel of the form), papelFixo (true when the role cannot be changed)
     and erros (array). The form data is NOT called "utilizador": that name is the logged-in user, used by the header. %>
 <%- include('../partials/cabecalho') %>
 <%- include('../partials/migalhas', { itens: [ { texto: 'Utilizadores', href: '/admin/utilizadores' }, { texto: titulo } ] }) %>
@@ -20,15 +20,21 @@
     <input type="email" id="email" name="email" maxlength="150" required autocomplete="off" value="<%= dados.email %>">
 
     <%# The role is chosen from a fixed list. "selected" marks the current one.
-        For the own account the select is disabled (a disabled field is not sent), and the server
-        ignores the role in that case anyway. %>
+        For the own account and for a resident the select is disabled (a disabled field is not sent), and the
+        server ignores the role in those cases anyway. "papelFixo" comes from routes/admin.js. %>
     <label for="papel">Perfil</label>
-    <select id="papel" name="papel" <%= proprio ? 'disabled aria-describedby=ajuda-papel' : '' %>>
+    <select id="papel" name="papel" <%= papelFixo ? 'disabled aria-describedby=ajuda-papel' : '' %>>
         <option value="admin_condominio" <%= dados.papel === 'admin_condominio' ? 'selected' : '' %>>Administrador de condomínio</option>
         <option value="admin_software" <%= dados.papel === 'admin_software' ? 'selected' : '' %>>Administrador do software</option>
+        <%# A resident is not a choice (see PAPEIS in routes/admin.js): the option only exists to show the current role %>
+        <% if (dados.papel === 'condomino') { %>
+            <option value="condomino" selected>Condómino</option>
+        <% } %>
     </select>
     <% if (proprio) { %>
         <p class="ajuda" id="ajuda-papel">Não pode alterar o seu próprio perfil.</p>
+    <% } else if (papelFixo) { %>
+        <p class="ajuda" id="ajuda-papel">O perfil de condómino não pode ser alterado: o condómino pertence a um condomínio e é gerido pelo administrador desse condomínio.</p>
     <% } %>
 
     <%# The password is never sent back to the page, so there is no value attribute here.

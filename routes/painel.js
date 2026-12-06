@@ -134,6 +134,7 @@ async function dadosSoftware() {
         `SELECT COUNT(*) AS total,
                 COUNT(CASE WHEN papel = 'admin_condominio' THEN 1 END) AS condominio,
                 COUNT(CASE WHEN papel = 'admin_software' THEN 1 END) AS software,
+                COUNT(CASE WHEN papel = 'condomino' THEN 1 END) AS condominos,
                 COUNT(CASE WHEN criado_em >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 END) AS novos
          FROM utilizadores`
     );
@@ -152,6 +153,21 @@ async function dadosSoftware() {
          LIMIT 5`
     );
     return { titulo: 'Painel', totais, sem_condominios, recentes };
+}
+
+// Data for a resident (condómino): the condominium and the unit they belong to.
+// The condominium comes from the database (the moradores table), never from the request, and the
+// query filters by the id of the logged-in user, so nobody sees another resident's data.
+// "morador" is undefined when the account is not linked to a condominium yet.
+async function dadosCondomino(idUtilizador) {
+    const [linhas] = await db.query(
+        `SELECT c.nome AS condominio, c.morada, m.fracao
+         FROM moradores m
+         JOIN condominios c ON c.id_condominio = m.id_condominio
+         WHERE m.id_utilizador = ?`,
+        [idUtilizador]
+    );
+    return { titulo: 'Painel', morador: linhas[0] };
 }
 
 // Numbers for a condominium administrator. Every query filters by the id of the logged-in user
@@ -207,6 +223,9 @@ router.get('/', async (req, res) => {
     }
     if (sessao.papel === 'admin_software') {
         return res.render('painel/software', await dadosSoftware());
+    }
+    if (sessao.papel === 'condomino') {
+        return res.render('painel/condomino', await dadosCondomino(sessao.id));
     }
     res.render('painel/condominio', await dadosCondominio(sessao.id, req.query.mes));
 });

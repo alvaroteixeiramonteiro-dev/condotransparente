@@ -7,7 +7,9 @@ const exigirPapel = require('../middleware/papel'); // Role-based access control
 
 const router = express.Router();
 
-// Allowed values of the papel column. They must match the ENUM in condotransparente.sql exactly.
+// Roles the software administrator can GIVE to a user. They must match the ENUM in condotransparente.sql.
+// 'condomino' is not here on purpose: a resident belongs to a condominium and is created by that condominium's
+// administrator, so the software administrator can neither create residents nor turn someone into one.
 const PAPEIS = ['admin_condominio', 'admin_software'];
 
 // Logged-out visitors go to the login; other roles get a 403 page
@@ -76,6 +78,7 @@ router.get('/utilizadores/novo', (req, res) => {
         acao: '/admin/utilizadores/novo',
         editar: false,
         proprio: false,
+        papelFixo: false,
         dados: { nome: '', email: '', papel: 'admin_condominio' },
         erros: [],
     });
@@ -114,6 +117,7 @@ router.post('/utilizadores/novo', async (req, res) => {
             acao: '/admin/utilizadores/novo',
             editar: false,
             proprio: false,
+            papelFixo: false,
             dados: utilizador,
             erros,
         });
@@ -143,6 +147,7 @@ router.get('/utilizadores/:id/editar', async (req, res) => {
         acao: `/admin/utilizadores/${alvo.id_utilizador}/editar`,
         editar: true,
         proprio: alvo.id_utilizador === req.session.utilizador.id, // the own role cannot be changed
+        papelFixo: alvo.id_utilizador === req.session.utilizador.id || alvo.papel === 'condomino', // the role of a resident cannot be changed either
         dados: alvo,
         erros: [],
     });
@@ -164,11 +169,13 @@ router.post('/utilizadores/:id/editar', async (req, res) => {
 
     // Nobody changes their own role: the role lives in the session, so a change would not take
     // effect until the next login, and the last software administrator could lock everybody out.
-    // The select is disabled in the form for this case; the server enforces it anyway.
-    if (proprio) {
+    // The role of a resident is fixed too (see PAPEIS). The select is disabled in the form for these
+    // cases; the server enforces it anyway.
+    const papelFixo = proprio || alvo.papel === 'condomino';
+    if (papelFixo) {
         utilizador.papel = alvo.papel;
     }
-    if (!PAPEIS.includes(utilizador.papel)) {
+    if (!papelFixo && !PAPEIS.includes(utilizador.papel)) {
         erros.push('O perfil escolhido não é válido.');
     }
     // Someone who owns condominiums cannot become a software administrator: the data would stay
@@ -199,6 +206,7 @@ router.post('/utilizadores/:id/editar', async (req, res) => {
             acao: `/admin/utilizadores/${alvo.id_utilizador}/editar`,
             editar: true,
             proprio,
+            papelFixo,
             dados: utilizador,
             erros,
         });
@@ -228,14 +236,16 @@ router.post('/utilizadores/:id/editar', async (req, res) => {
 
 // ---------- Delete ----------
 
-// How many condominiums and occurrences a user has (shown before the deletion).
-// LEFT JOIN keeps condominiums without occurrences; COUNT(DISTINCT ...) counts each
-// condominium once, even when it has several occurrences.
+// How many condominiums, occurrences and residents a user has (shown before the deletion).
+// LEFT JOIN keeps condominiums without occurrences or residents; COUNT(DISTINCT ...) counts each
+// row once, even when the joins multiply the rows (occurrences x residents).
 async function contarDados(id) {
     const [[totais]] = await db.query(
-        `SELECT COUNT(DISTINCT c.id_condominio) AS condominios, COUNT(o.id_ocorrencia) AS ocorrencias
+        `SELECT COUNT(DISTINCT c.id_condominio) AS condominios, COUNT(DISTINCT o.id_ocorrencia) AS ocorrencias,
+                COUNT(DISTINCT m.id_utilizador) AS moradores
          FROM condominios c
          LEFT JOIN ocorrencias o ON o.id_condominio = c.id_condominio
+         LEFT JOIN moradores m ON m.id_condominio = c.id_condominio
          WHERE c.id_utilizador = ?`,
         [id]
     );
@@ -294,14 +304,21 @@ router.post('/utilizadores/:id/apagar', async (req, res) => {
     }
 
     // Delete in a transaction: either everything is deleted or nothing is.
-    // The occurrences (RESTRICT) must go before the user; the condominiums go with the
-    // user, because of ON DELETE CASCADE.
+    // The occurrences and the accounts of the residents (RESTRICT on the condominium) must go before the user;
+    // the condominiums go with the user, because of ON DELETE CASCADE.
     const ligacao = await db.getConnection(); // one dedicated connection: a transaction lives in one
     try {
         await ligacao.beginTransaction();
         await ligacao.query(
             `DELETE o FROM ocorrencias o
              JOIN condominios c ON c.id_condominio = o.id_condominio
+             WHERE c.id_utilizador = ?`,
+            [alvo.id_utilizador]
+        );
+        await ligacao.query(
+            `DELETE u FROM utilizadores u
+             JOIN moradores m ON m.id_utilizador = u.id_utilizador
+             JOIN condominios c ON c.id_condominio = m.id_condominio
              WHERE c.id_utilizador = ?`,
             [alvo.id_utilizador]
         );

@@ -1,0 +1,30 @@
+<%# Dashboard of a resident (condómino). Rendered by GET / when the logged-in user has the role "condomino". %>
+<%# Variables from routes/painel.js: titulo (page title) and morador (condominio, morada, fracao), or undefined when
+    the account is not linked to a condominium. "utilizador" (header) is the logged-in user. %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Painel</h1>
+
+<% if (morador) { %>
+    <p>Bem-vindo à área do condómino. Aqui acompanha o seu condomínio.</p>
+
+    <section class="ficha" aria-labelledby="o-meu-condominio">
+        <h2 id="o-meu-condominio">O meu condomínio</h2>
+        <dl>
+            <dt>Condomínio</dt>
+            <dd><%= morador.condominio %></dd>
+            <dt>Morada</dt>
+            <dd><%= morador.morada %></dd>
+            <dt>Fração</dt>
+            <dd><%= morador.fracao %></dd>
+        </dl>
+    </section>
+<% } else { %>
+    <%# The account exists but has no row in "moradores": nothing to show, so say what to do %>
+    <div class="vazio">
+        <h2>A sua conta ainda não está associada a um condomínio</h2>
+        <p>Peça ao administrador do seu condomínio para completar o seu registo.</p>
+    </div>
+<% } %>
+
+<%- include('../partials/rodape') %>

@@ -52,6 +52,11 @@
                                 <a href="/admin/utilizadores"<%- ativo('/admin') %>>Utilizadores</a>
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
                                 <a href="/logout">Sair</a>
+                            <% } else if (utilizador.papel === 'condomino') { %>
+                                <%# Resident: dashboard and own account (the occurrences of the condominium come in the next steps) %>
+                                <a href="/"<%- ativo('/') %>>Painel</a>
+                                <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
+                                <a href="/logout">Sair</a>
                             <% } else { %>
                                 <a href="/"<%- ativo('/') %>>Painel</a>
                                 <a href="/condominios"<%- ativo('/condominios') %>>Condomínios</a>
