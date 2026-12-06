@@ -1,6 +1,9 @@
-<%# List of the logged-in user's occurrences, with search and filter. Rendered by GET /ocorrencias. %>
-<%# Variables from routes/ocorrencias.js: titulo (page title), ocorrencias (array of rows),
-    q (search text), estado (chosen status) and estados (all the possible statuses). %>
+<%# List of the logged-in user's occurrences, with search, filters, sorting and pages. Rendered by GET /ocorrencias. %>
+<%# Variables from routes/ocorrencias.js: titulo (page title), ocorrencias (the rows of THIS page), total (rows found),
+    pagina and totalPaginas, q / estado / prioridade / condominio (chosen filters), ordem and sentido (chosen sorting),
+    estados, prioridades and condominios (the options of the dropdowns), colunas (options of "Ordenar por"),
+    cabecalhos (column headings with their sort link), ligacao (builds a link to the same list with something changed)
+    and consulta (the address of this list, sent back by the one-click button). %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Ocorrências</h1>
@@ -20,8 +23,8 @@
             <input type="search" id="q" name="q" value="<%= q %>">
         </div>
 
-        <%# First option has an empty value = no filter. The others come from the ESTADOS list
-            of the route; "selected" marks the one that is currently chosen. %>
+        <%# First option has an empty value = no filter. The others come from lists in the route;
+            "selected" marks the one that is currently chosen. %>
         <div class="campo">
             <label for="estado">Estado</label>
             <select id="estado" name="estado">
@@ -32,19 +35,61 @@
             </select>
         </div>
 
+        <div class="campo">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade">
+                <option value="">Todas as prioridades</option>
+                <% prioridades.forEach(pr => { %>
+                    <option value="<%= pr %>" <%= pr === prioridade ? 'selected' : '' %>><%= pr %></option>
+                <% }) %>
+            </select>
+        </div>
+
+        <%# With a single condominium this filter would have nothing to choose from, so it is only shown with two or more %>
+        <% if (condominios.length > 1) { %>
+            <div class="campo">
+                <label for="condominio">Condomínio</label>
+                <select id="condominio" name="condominio">
+                    <option value="">Todos os condomínios</option>
+                    <% condominios.forEach(c => { %>
+                        <option value="<%= c.id_condominio %>" <%= String(c.id_condominio) === condominio ? 'selected' : '' %>><%= c.nome %></option>
+                    <% }) %>
+                </select>
+            </div>
+        <% } %>
+
+        <%# Sorting. On large screens the column headings of the table are the sort links, so these two fields are hidden
+            (display: none in the CSS) but still sent with the form, which keeps the current sorting when searching.
+            On small screens the table heading is hidden, so these fields are shown instead. %>
+        <div class="campo ordenar-movel">
+            <label for="ordem">Ordenar por</label>
+            <select id="ordem" name="ordem">
+                <% colunas.forEach(c => { %>
+                    <option value="<%= c.chave %>" <%= c.chave === ordem ? 'selected' : '' %>><%= c.texto %></option>
+                <% }) %>
+            </select>
+        </div>
+        <div class="campo ordenar-movel">
+            <label for="dir">Ordem</label>
+            <select id="dir" name="dir">
+                <option value="asc" <%= sentido === 'asc' ? 'selected' : '' %>>Crescente</option>
+                <option value="desc" <%= sentido === 'desc' ? 'selected' : '' %>>Decrescente</option>
+            </select>
+        </div>
+
         <button type="submit">Pesquisar</button>
-        <a href="/ocorrencias" class="btn secundario">Limpar</a> <%# Back to the list without search or filter %>
+        <a href="/ocorrencias" class="btn secundario">Limpar</a> <%# Back to the list without search, filters or sorting %>
     </form>
-    <span><%= ocorrencias.length %> ocorrência(s) encontrada(s)</span>
+    <span><%= total %> ocorrência(s) encontrada(s)</span>
 </div>
 
 <%# No results: show a message instead of an empty table. With a search or filter active
     the list may be empty only because of it, so the message and the action are different. %>
-<% if (ocorrencias.length === 0) { %>
+<% if (total === 0) { %>
     <div class="vazio">
-        <% if (q || estado) { %>
+        <% if (q || estado || prioridade || condominio) { %>
             <h2>Nenhuma ocorrência corresponde à pesquisa</h2>
-            <p>Experimente outro título ou outro estado, ou volte a ver a lista completa.</p>
+            <p>Experimente outros filtros ou outro título, ou volte a ver a lista completa.</p>
             <a href="/ocorrencias" class="btn secundario">Limpar pesquisa</a>
         <% } else { %>
             <h2>Ainda não registou nenhuma ocorrência</h2>
@@ -59,11 +104,11 @@
         <caption class="so-leitor">Lista de ocorrências</caption>
         <thead>
             <tr>
-                <th scope="col">Título</th>
-                <th scope="col">Condomínio</th>
-                <th scope="col">Prioridade</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Data de registo</th>
+                <%# One heading per sortable column: the link sorts by it (aria-sort tells screen readers which column is sorted
+                    and in which direction). The arrow is decoration only (aria-hidden): the direction is already in aria-sort. %>
+                <% cabecalhos.forEach(c => { %>
+                    <th scope="col" aria-sort="<%= c.aria %>"><a href="<%= c.href %>" class="ordenar"><%= c.texto %> <span class="seta" aria-hidden="true"><%= c.seta %></span></a></th>
+                <% }) %>
                 <th scope="col"><span class="so-leitor">Ações</span></th> <%# The column holds the one-click button; the heading is read by screen readers only %>
             </tr>
         </thead>
@@ -82,15 +127,14 @@
                 <td>
                     <%# One click marks the occurrence as resolved (POST /ocorrencias/:id/estado). "proximo" comes from the
                         route and is undefined when the occurrence is already resolved: then there is no button.
-                        The hidden fields send the new status and the active search and filter, so the list is shown
+                        The hidden fields send the new status and the address of the list (search, filters, sorting, page), so the list is shown
                         again the same way. The title inside so-leitor tells screen reader users WHICH occurrence
                         the button is for. %>
                     <% if (ocorrencia.proximo) { %>
                         <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/estado">
                             <input type="hidden" name="estado" value="<%= ocorrencia.proximo.estado %>">
                             <input type="hidden" name="voltar" value="lista">
-                            <input type="hidden" name="q" value="<%= q %>">
-                            <input type="hidden" name="filtro" value="<%= estado %>">
+                            <input type="hidden" name="retorno" value="<%= consulta %>">
                             <button type="submit" class="secundario pequeno"><%= ocorrencia.proximo.texto %><span class="so-leitor">: <%= ocorrencia.titulo %></span></button>
                         </form>
                     <% } %>
@@ -100,6 +144,24 @@
         </tbody>
     </table>
     </div>
+
+    <%# Pages: only shown when there is more than one. The links keep the search, the filters and the sorting.
+        The unavailable button is a span with aria-disabled (not a link), so it cannot be clicked or focused. %>
+    <% if (totalPaginas > 1) { %>
+        <nav class="paginacao" aria-label="Paginação">
+            <% if (pagina > 1) { %>
+                <a href="<%= ligacao({ pagina: pagina - 1 }) %>" class="btn secundario" rel="prev">← Anterior</a>
+            <% } else { %>
+                <span class="btn secundario desativado" aria-disabled="true">← Anterior</span>
+            <% } %>
+            <span class="paginacao-estado">Página <%= pagina %> de <%= totalPaginas %></span>
+            <% if (pagina < totalPaginas) { %>
+                <a href="<%= ligacao({ pagina: pagina + 1 }) %>" class="btn secundario" rel="next">Seguinte →</a>
+            <% } else { %>
+                <span class="btn secundario desativado" aria-disabled="true">Seguinte →</span>
+            <% } %>
+        </nav>
+    <% } %>
 <% } %>
 
 <%- include('../partials/rodape') %>

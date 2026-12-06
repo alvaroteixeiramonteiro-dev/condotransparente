@@ -1,4 +1,4 @@
-// Occurrences router: lists (with search and filter) the occurrences of the logged-in user's condominiums.
+// Occurrences router: lists (with search, filters, sorting and pages) the occurrences of the logged-in user's condominiums.
 // More routes (delete) are added here, one commit each.
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
@@ -26,11 +26,74 @@ function botaoEstado(estado) {
     return estado === 'Resolvida' ? undefined : BOTAO_RESOLVER;
 }
 
-// GET /ocorrencias - list of occurrences, most recent first.
-// Optional search by title (?q=...) and filter by status (?estado=...), which can be combined.
+// How many occurrences each page of the list shows
+const POR_PAGINA = 10;
+
+// Columns the list can be sorted by. The key is what appears in the address (?ordem=prioridade);
+// the value is the SQL, written HERE. Text typed by the user never goes into the SQL: an unknown key
+// is simply ignored. FIELD() sorts by the position in the list (Baixa, Média, Alta), not alphabetically.
+const COLUNAS = {
+    titulo: { texto: 'Título', sql: 'o.titulo' },
+    condominio: { texto: 'Condomínio', sql: 'c.nome' },
+    prioridade: { texto: 'Prioridade', sql: "FIELD(o.prioridade, 'Baixa', 'Média', 'Alta')" },
+    estado: { texto: 'Estado', sql: "FIELD(o.estado, 'Pendente', 'Em curso', 'Resolvida')" },
+    data: { texto: 'Data de registo', sql: 'o.data_registo' },
+};
+const ORDEM_PADRAO = 'data'; // default: most recent first
+const SENTIDO_PADRAO = 'desc';
+
+// Reads and CLEANS everything the list accepts in the address (?q=...&estado=...&pagina=2).
+// Every value is checked against a list or a pattern, so whatever comes out is safe to use and to put back in links.
+// "texto" turns anything that is not a plain string (for example ?q=a&q=b makes an array) into ''.
+function lerParametros(query) {
+    const texto = valor => (typeof valor === 'string' ? valor.trim() : '');
+    const ordem = texto(query.ordem);
+    const sentido = texto(query.dir);
+    const pagina = parseInt(texto(query.pagina), 10);
+    return {
+        q: texto(query.q).slice(0, 100),
+        estado: ESTADOS.includes(query.estado) ? query.estado : '',
+        prioridade: PRIORIDADES.includes(query.prioridade) ? query.prioridade : '',
+        condominio: /^\d{1,10}$/.test(texto(query.condominio)) ? texto(query.condominio) : '',
+        ordem: Object.hasOwn(COLUNAS, ordem) ? ordem : ORDEM_PADRAO,
+        // Without a valid direction: the date starts with the newest, the other columns from A to Z
+        sentido: sentido === 'asc' || sentido === 'desc' ? sentido : (ordem === 'data' || !Object.hasOwn(COLUNAS, ordem) ? SENTIDO_PADRAO : 'asc'),
+        pagina: pagina >= 1 && pagina <= 1000000 ? pagina : 1,
+    };
+}
+
+// Builds the query string (without the "?") from the cleaned parameters.
+// "mudancas" replaces some of them, for example { pagina: 2 } for the link to the next page.
+// Empty values and the defaults are left out, so the address stays short.
+function construirConsulta(parametros, mudancas = {}) {
+    const p = { ...parametros, ...mudancas };
+    const consulta = new URLSearchParams(); // encodes the values (for example the space in "Em curso")
+    ['q', 'estado', 'prioridade', 'condominio'].forEach(campo => {
+        if (p[campo] !== '') {
+            consulta.set(campo, p[campo]);
+        }
+    });
+    if (p.ordem !== ORDEM_PADRAO || p.sentido !== SENTIDO_PADRAO) {
+        consulta.set('ordem', p.ordem);
+        consulta.set('dir', p.sentido);
+    }
+    if (p.pagina > 1) {
+        consulta.set('pagina', String(p.pagina));
+    }
+    return consulta.toString();
+}
+
+// GET /ocorrencias - list of occurrences: search by title, filters (status, priority, condominium),
+// sorting by column and pages of 10. Everything is optional, comes from the address (?q=...&estado=...) and can be combined.
 router.get('/', async (req, res) => {
-    const q = (req.query.q || '').trim();
-    const estado = req.query.estado || '';
+    const idUtilizador = req.session.utilizador.id;
+    const p = lerParametros(req.query);
+
+    // The condominium filter only accepts condominiums of the logged-in user (also fills the dropdown)
+    const condominios = await listaCondominios(idUtilizador);
+    if (!condominios.some(c => String(c.id_condominio) === p.condominio)) {
+        p.condominio = '';
+    }
 
     // The WHERE clause is built from fixed pieces written here, joined with AND.
     // Everything the user types goes ONLY into "valores", never into the SQL text,
@@ -38,30 +101,52 @@ router.get('/', async (req, res) => {
     // An occurrence has no owner of its own: its owner is the owner of its condominium.
     // So this first condition, always present, isolates the data per administrator.
     const condicoes = ['c.id_utilizador = ?'];
-    const valores = [req.session.utilizador.id];
+    const valores = [idUtilizador];
 
     // Search: titles that contain the text, in any position (% before and after)
-    if (q !== '') {
+    if (p.q !== '') {
         condicoes.push('o.titulo LIKE ?');
-        valores.push('%' + q + '%');
+        valores.push('%' + p.q + '%');
     }
-
-    // Filter: only if the value is one of the allowed statuses (anything else is ignored)
-    if (ESTADOS.includes(estado)) {
+    if (p.estado !== '') {
         condicoes.push('o.estado = ?');
-        valores.push(estado);
+        valores.push(p.estado);
     }
+    if (p.prioridade !== '') {
+        condicoes.push('o.prioridade = ?');
+        valores.push(p.prioridade);
+    }
+    if (p.condominio !== '') {
+        condicoes.push('o.id_condominio = ?');
+        valores.push(p.condominio);
+    }
+    const onde = condicoes.join(' AND ');
 
-    // JOIN links each occurrence to its condominium.
-    // Columns are prefixed (o. / c.) because id_condominio exists in both tables.
+    // First count how many occurrences match, to know how many pages there are.
+    // JOIN links each occurrence to its condominium. Columns are prefixed (o. / c.) because id_condominio exists in both tables.
+    const [[{ total }]] = await db.query(
+        `SELECT COUNT(*) AS total
+         FROM ocorrencias o
+         JOIN condominios c ON c.id_condominio = o.id_condominio
+         WHERE ${onde}`,
+        valores
+    );
+    const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+    p.pagina = Math.min(p.pagina, totalPaginas); // a page beyond the last (for example after resolving the last item) shows the last one
+
+    // Then read only the rows of the chosen page. The column and the direction come from the fixed list
+    // COLUNAS and from 'ASC'/'DESC' written here. The id at the end gives equal values a fixed order,
+    // so an occurrence never appears on two pages.
+    const sentidoSql = p.sentido === 'asc' ? 'ASC' : 'DESC';
     const [ocorrencias] = await db.query(
         `SELECT o.id_ocorrencia, o.titulo, o.prioridade, o.estado, o.data_registo, c.nome AS condominio,
                 DATEDIFF(CURDATE(), o.data_registo) AS dias
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
-         WHERE ${condicoes.join(' AND ')}
-         ORDER BY o.data_registo DESC`,
-        valores
+         WHERE ${onde}
+         ORDER BY ${COLUNAS[p.ordem].sql} ${sentidoSql}, o.id_ocorrencia ${sentidoSql}
+         LIMIT ? OFFSET ?`,
+        [...valores, POR_PAGINA, (p.pagina - 1) * POR_PAGINA]
     );
 
     // Each row gets its age ("há 5 dias") and the stalled flag, and its one-click button
@@ -71,8 +156,35 @@ router.get('/', async (req, res) => {
         o.proximo = botaoEstado(o.estado);
     });
 
-    // q, estado and estados let the view keep the form filled and build the status list
-    res.render('ocorrencias/lista', { titulo: 'Ocorrências', ocorrencias, q, estado, estados: ESTADOS });
+    // Link to the same list with some parameters changed (sorting and pages keep the search and the filters)
+    const ligacao = mudancas => {
+        const consulta = construirConsulta(p, mudancas);
+        return '/ocorrencias' + (consulta ? '?' + consulta : '');
+    };
+
+    // Column headings with their sort link. A click on the active column reverses the direction;
+    // on another column it starts ascending (the date starts with the newest). Sorting goes back to page 1.
+    const cabecalhos = Object.entries(COLUNAS).map(([chave, coluna]) => {
+        const ativa = p.ordem === chave;
+        const proximo = ativa ? (p.sentido === 'asc' ? 'desc' : 'asc') : (chave === 'data' ? 'desc' : 'asc');
+        return {
+            texto: coluna.texto,
+            href: ligacao({ ordem: chave, sentido: proximo, pagina: 1 }),
+            aria: ativa ? (p.sentido === 'asc' ? 'ascending' : 'descending') : 'none', // read by screen readers
+            seta: ativa ? (p.sentido === 'asc' ? '▲' : '▼') : '↕',
+        };
+    });
+    // The same columns, for the "Ordenar por" dropdown (the heading row is hidden on small screens)
+    const colunas = Object.entries(COLUNAS).map(([chave, coluna]) => ({ chave, texto: coluna.texto }));
+
+    res.render('ocorrencias/lista', {
+        titulo: 'Ocorrências',
+        ocorrencias, total, totalPaginas, porPagina: POR_PAGINA,
+        q: p.q, estado: p.estado, prioridade: p.prioridade, condominio: p.condominio,
+        ordem: p.ordem, sentido: p.sentido, pagina: p.pagina,
+        estados: ESTADOS, prioridades: PRIORIDADES, condominios, colunas, cabecalhos, ligacao,
+        consulta: construirConsulta(p), // the current list, sent back by the one-click button
+    });
 });
 
 // Reads the form fields into an object, without spaces at the ends.
@@ -289,7 +401,7 @@ router.post('/:id/editar', async (req, res) => {
 
 // POST /ocorrencias/:id/estado - change only the status (the one-click buttons of the list and of the detail page).
 // The form sends the new status (estado) and where to go back to (voltar: "lista" or "detalhe").
-// From the list it also sends the search and filter that were active (q and filtro), to keep them.
+// From the list it also sends the address of the list (retorno: search, filters, sorting and page), to come back to the same view.
 router.post('/:id/estado', async (req, res) => {
     const estado = (req.body.estado || '').trim();
 
@@ -299,14 +411,10 @@ router.post('/:id/estado', async (req, res) => {
     if (req.body.voltar === 'detalhe' && /^\d+$/.test(req.params.id)) {
         destino = '/ocorrencias/' + req.params.id;
     } else {
-        const filtros = new URLSearchParams(); // encodes the values (for example the space in "Em curso")
-        if ((req.body.q || '').trim() !== '') {
-            filtros.set('q', req.body.q.trim());
-        }
-        if (ESTADOS.includes(req.body.filtro)) {
-            filtros.set('estado', req.body.filtro);
-        }
-        const texto = filtros.toString();
+        // "retorno" is the query string of the list the button was on. It is read and cleaned again by
+        // lerParametros and rebuilt by construirConsulta, so only valid values can end up in the address.
+        const retorno = typeof req.body.retorno === 'string' ? req.body.retorno : '';
+        const texto = construirConsulta(lerParametros(Object.fromEntries(new URLSearchParams(retorno))));
         destino = texto ? '/ocorrencias?' + texto : '/ocorrencias';
     }
 
