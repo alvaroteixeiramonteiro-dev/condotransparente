@@ -17,6 +17,14 @@ router.use(exigirPapel('admin_condominio'));
 const ESTADOS = ['Pendente', 'Em curso', 'Resolvida'];
 const PRIORIDADES = ['Baixa', 'Média', 'Alta'];
 
+// The one-click button: it only marks an occurrence as resolved. An occurrence that is not
+// resolved yet (Pendente or Em curso) gets the button; a resolved one gets none (undefined).
+// Any other change of status is made in the edit form.
+const BOTAO_RESOLVER = { estado: 'Resolvida', texto: 'Resolver' };
+function botaoEstado(estado) {
+    return estado === 'Resolvida' ? undefined : BOTAO_RESOLVER;
+}
+
 // GET /ocorrencias - list of occurrences, most recent first.
 // Optional search by title (?q=...) and filter by status (?estado=...), which can be combined.
 router.get('/', async (req, res) => {
@@ -53,6 +61,11 @@ router.get('/', async (req, res) => {
          ORDER BY o.data_registo DESC`,
         valores
     );
+
+    // Each row gets its one-click button (undefined when the occurrence is already resolved)
+    ocorrencias.forEach(o => {
+        o.proximo = botaoEstado(o.estado);
+    });
 
     // q, estado and estados let the view keep the form filled and build the status list
     res.render('ocorrencias/lista', { titulo: 'Ocorrências', ocorrencias, q, estado, estados: ESTADOS });
@@ -194,6 +207,7 @@ router.get('/:id', async (req, res) => {
         return res.status(404).render('404', { titulo: 'Ocorrência não encontrada' });
     }
 
+    linhas[0].proximo = botaoEstado(linhas[0].estado); // the one-click button (undefined when resolved)
     res.render('ocorrencias/ver', { titulo: linhas[0].titulo, ocorrencia: linhas[0] });
 });
 
@@ -266,6 +280,53 @@ router.post('/:id/editar', async (req, res) => {
     // Post/Redirect/Get, as in the create route
     req.session.msg = { tipo: 'sucesso', texto: 'Ocorrência atualizada.' };
     res.redirect('/ocorrencias/' + req.params.id);
+});
+
+// POST /ocorrencias/:id/estado - change only the status (the one-click buttons of the list and of the detail page).
+// The form sends the new status (estado) and where to go back to (voltar: "lista" or "detalhe").
+// From the list it also sends the search and filter that were active (q and filtro), to keep them.
+router.post('/:id/estado', async (req, res) => {
+    const estado = (req.body.estado || '').trim();
+
+    // Where to go back to. The address is built here from fixed pieces and only numbers or
+    // values of the lists, never copied from the form, so nobody can redirect to another site.
+    let destino = '/ocorrencias';
+    if (req.body.voltar === 'detalhe' && /^\d+$/.test(req.params.id)) {
+        destino = '/ocorrencias/' + req.params.id;
+    } else {
+        const filtros = new URLSearchParams(); // encodes the values (for example the space in "Em curso")
+        if ((req.body.q || '').trim() !== '') {
+            filtros.set('q', req.body.q.trim());
+        }
+        if (ESTADOS.includes(req.body.filtro)) {
+            filtros.set('estado', req.body.filtro);
+        }
+        const texto = filtros.toString();
+        destino = texto ? '/ocorrencias?' + texto : '/ocorrencias';
+    }
+
+    // Only the values of the list are accepted (the form could be edited in the browser)
+    if (!ESTADOS.includes(estado)) {
+        req.session.msg = { tipo: 'erro', texto: 'Estado inválido.' };
+        return res.redirect(destino);
+    }
+
+    // Same ownership check as the other routes: the owner is the owner of the condominium
+    const [resultado] = await db.query(
+        `UPDATE ocorrencias o
+         JOIN condominios c ON c.id_condominio = o.id_condominio
+         SET o.estado = ?
+         WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
+        [estado, req.params.id, req.session.utilizador.id]
+    );
+
+    if (resultado.affectedRows === 0) {
+        req.session.msg = { tipo: 'erro', texto: 'Essa ocorrência não existe.' };
+        return res.redirect('/ocorrencias'); // the detail page may not exist either
+    }
+
+    req.session.msg = { tipo: 'sucesso', texto: `Estado alterado para «${estado}».` };
+    res.redirect(destino);
 });
 
 // POST /ocorrencias/:id/apagar - delete an occurrence (POST, never GET: a link must not change data)

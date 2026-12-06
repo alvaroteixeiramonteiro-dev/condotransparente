@@ -53,8 +53,7 @@
         <% } %>
     </div>
 <% } else { %>
-    <%# The description is long text, so it is shown only on the detail page.
-        The actions column (detail, edit, delete) is added in the next steps. %>
+    <%# The description is long text, so it is shown only on the detail page. %>
     <div class="tabela-cartao">
     <table class="tabela">
         <caption class="so-leitor">Lista de ocorrências</caption>
@@ -65,6 +64,7 @@
                 <th scope="col">Prioridade</th>
                 <th scope="col">Estado</th>
                 <th scope="col">Data de registo</th>
+                <th scope="col"><span class="so-leitor">Ações</span></th> <%# The column holds the one-click button; the heading is read by screen readers only %>
             </tr>
         </thead>
         <tbody>
@@ -78,6 +78,22 @@
                 <td data-label="Estado"><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></td>
                 <%# data_registo arrives as a Date object: format it as dd/mm/yyyy %>
                 <td data-label="Data de registo" class="data"><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
+                <td>
+                    <%# One click marks the occurrence as resolved (POST /ocorrencias/:id/estado). "proximo" comes from the
+                        route and is undefined when the occurrence is already resolved: then there is no button.
+                        The hidden fields send the new status and the active search and filter, so the list is shown
+                        again the same way. The title inside so-leitor tells screen reader users WHICH occurrence
+                        the button is for. %>
+                    <% if (ocorrencia.proximo) { %>
+                        <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/estado">
+                            <input type="hidden" name="estado" value="<%= ocorrencia.proximo.estado %>">
+                            <input type="hidden" name="voltar" value="lista">
+                            <input type="hidden" name="q" value="<%= q %>">
+                            <input type="hidden" name="filtro" value="<%= estado %>">
+                            <button type="submit" class="secundario pequeno"><%= ocorrencia.proximo.texto %><span class="so-leitor">: <%= ocorrencia.titulo %></span></button>
+                        </form>
+                    <% } %>
+                </td>
             </tr>
         <% }) %>
         </tbody>

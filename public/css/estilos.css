@@ -265,13 +265,15 @@ button:hover {
 }
 
 /* Secondary: outlined, for actions that are not the main one on the page */
-.btn.secundario {
+.btn.secundario,
+button.secundario {
     color: var(--cor-principal);
     background: var(--superficie);
     border-color: var(--borda-forte);
 }
 
-.btn.secundario:hover {
+.btn.secundario:hover,
+button.secundario:hover {
     color: var(--cor-principal-escura);
     background: var(--cor-principal-suave);
     border-color: var(--cor-principal);
