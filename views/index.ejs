@@ -2,14 +2,70 @@
     logged-in users see their dashboard instead (views/painel/). %>
 <%- include('partials/cabecalho') %>
 
-<%# Hero: one headline, one sentence about what the app does and the main actions %>
+<%# Banner (hero): on the left a headline, one sentence about what the app does and the two main actions;
+    on the right a decorative illustration. The blue gradient uses the colors of the site. %>
 <section class="destaque">
-    <h1>Acompanhe as ocorrências dos condomínios que administra</h1>
-    <p class="destaque-texto">Registe avarias, infiltrações, problemas de iluminação, portas e outras situações nas partes comuns. Saiba sempre o que está pendente, em curso ou resolvido.</p>
+    <div class="destaque-conteudo">
+        <p class="destaque-etiqueta">Gestão de ocorrências em condomínios</p>
+        <h1>Acompanhe as ocorrências dos condomínios que administra</h1>
+        <p class="destaque-texto">Registe avarias, infiltrações, problemas de iluminação, portas e outras situações nas partes comuns. Saiba sempre o que está pendente, em curso ou resolvido.</p>
 
-    <div class="destaque-acoes">
-        <a href="/registo" class="btn">Criar conta</a>
-        <a href="/login" class="btn secundario">Entrar</a>
+        <div class="destaque-acoes">
+            <a href="/registo" class="btn">Criar conta</a>
+            <a href="/login" class="btn secundario">Entrar</a>
+        </div>
+        <p class="destaque-nota">Cada administrador só vê os seus próprios dados.</p>
+    </div>
+
+    <%# aria-hidden: the picture is only decoration, screen readers skip it %>
+    <div class="destaque-ilustracao" aria-hidden="true">
+        <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <%# Decorative illustration (the wrapper has aria-hidden): a condominium building with lit windows and a
+                green check badge ("occurrence resolved"), between two lower buildings. Only simple shapes. %>
+            <circle cx="400" cy="72" r="44" fill="#FFFFFF" opacity="0.12"/>
+            <circle cx="70" cy="60" r="22" fill="#FFFFFF" opacity="0.10"/>
+            <%# Back buildings %>
+            <rect x="34" y="150" width="96" height="190" rx="5" fill="#60A5FA"/>
+            <rect x="340" y="118" width="104" height="222" rx="5" fill="#93C5FD"/>
+            <g fill="#DBEAFE">
+                <rect x="50" y="166" width="16" height="14" rx="2"/><rect x="82" y="166" width="16" height="14" rx="2"/>
+                <rect x="50" y="196" width="16" height="14" rx="2"/><rect x="82" y="196" width="16" height="14" rx="2"/>
+                <rect x="50" y="226" width="16" height="14" rx="2"/><rect x="82" y="226" width="16" height="14" rx="2"/>
+            </g>
+            <g fill="#EFF6FF">
+                <rect x="358" y="136" width="16" height="14" rx="2"/><rect x="392" y="136" width="16" height="14" rx="2"/>
+                <rect x="358" y="166" width="16" height="14" rx="2"/><rect x="392" y="166" width="16" height="14" rx="2"/>
+                <rect x="358" y="196" width="16" height="14" rx="2"/><rect x="392" y="196" width="16" height="14" rx="2"/>
+                <rect x="358" y="226" width="16" height="14" rx="2"/><rect x="392" y="226" width="16" height="14" rx="2"/>
+            </g>
+            <%# Main building %>
+            <rect x="150" y="60" width="180" height="280" rx="8" fill="#FFFFFF"/>
+            <rect x="140" y="52" width="200" height="14" rx="5" fill="#DBEAFE"/>
+            <g fill="#1D4ED8">
+                <rect x="170" y="86" width="26" height="22" rx="3"/><rect x="208" y="86" width="26" height="22" rx="3"/>
+                <rect x="246" y="86" width="26" height="22" rx="3"/><rect x="284" y="86" width="26" height="22" rx="3"/>
+                <rect x="170" y="122" width="26" height="22" rx="3"/><rect x="246" y="122" width="26" height="22" rx="3"/>
+                <rect x="284" y="122" width="26" height="22" rx="3"/>
+                <rect x="170" y="158" width="26" height="22" rx="3"/><rect x="208" y="158" width="26" height="22" rx="3"/>
+                <rect x="284" y="158" width="26" height="22" rx="3"/>
+                <rect x="208" y="194" width="26" height="22" rx="3"/><rect x="246" y="194" width="26" height="22" rx="3"/>
+                <rect x="284" y="194" width="26" height="22" rx="3"/>
+            </g>
+            <%# Windows with the light on %>
+            <g fill="#FCD34D">
+                <rect x="208" y="122" width="26" height="22" rx="3"/>
+                <rect x="246" y="158" width="26" height="22" rx="3"/>
+                <rect x="170" y="194" width="26" height="22" rx="3"/>
+            </g>
+            <%# Door %>
+            <rect x="222" y="250" width="36" height="70" rx="4" fill="#1E40AF"/>
+            <%# Bushes: the buildings stand directly on the lower edge of the banner %>
+            <ellipse cx="128" cy="318" rx="24" ry="14" fill="#15803D"/>
+            <ellipse cx="352" cy="318" rx="28" ry="16" fill="#15803D"/>
+            <%# Check badge: same idea as the application icon %>
+            <circle cx="326" cy="236" r="30" fill="#15803D" stroke="#FFFFFF" stroke-width="6"/>
+            <path d="M312 237 L322 247 L341 224" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
     </div>
 </section>
 

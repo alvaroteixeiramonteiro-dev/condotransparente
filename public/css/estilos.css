@@ -40,6 +40,11 @@
     --perigo: #B91C1C;
     --perigo-escuro: #991B1B;
 
+    /* Banner of the home page: a gradient from the dark blue to a slightly lighter blue.
+       Even at the lighter end the white text has 5.9:1 and the light blue text 4.8:1 of contrast. */
+    --banner-inicio: var(--cor-principal-escura);
+    --banner-fim: #2459DF;
+
     /* Header, footer and hover */
     --topo-utilizador: #DBEAFE;
     --rodape-fundo: #0F172A;
@@ -614,12 +619,34 @@ button.perigo:hover,
 
 /* Home page: hero and "how it works" steps */
 .destaque {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: end;
+    gap: 1rem 2rem;
     margin-bottom: 2.5rem;
-    padding: 2.5rem 2rem;
-    background: var(--superficie);
-    border: 1px solid var(--borda);
+    padding: 2.5rem 2.5rem 0; /* no padding at the bottom: the illustration stands on the edge of the banner */
+    background: linear-gradient(135deg, var(--banner-inicio) 0%, var(--banner-fim) 100%);
     border-radius: var(--raio-lg);
-    box-shadow: var(--sombra-sm);
+    box-shadow: var(--sombra-md);
+    overflow: hidden;
+    color: #FFFFFF;
+}
+
+.destaque-conteudo {
+    align-self: center;
+    padding-bottom: 2.5rem;
+}
+
+/* Small label above the headline */
+.destaque-etiqueta {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.25rem 0.8rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--raio-pilula);
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 .destaque h1 {
@@ -627,19 +654,74 @@ button.perigo:hover,
     margin-bottom: 1rem;
     font-size: 2.25rem;
     line-height: 1.2;
+    color: #FFFFFF;
 }
 
 .destaque-texto {
     max-width: 40rem;
     margin: 0 0 1.5rem;
     font-size: 1.1rem;
-    color: var(--texto-suave);
+    color: var(--topo-utilizador); /* very light blue */
 }
 
 .destaque-acoes {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+}
+
+/* Buttons on the blue background: "Criar conta" is white, "Entrar" is outlined in white */
+.destaque .btn {
+    color: var(--cor-principal-escura);
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+}
+
+.destaque .btn:hover {
+    background: var(--cor-principal-suave);
+    border-color: var(--cor-principal-suave);
+}
+
+.destaque .btn.secundario {
+    color: #FFFFFF;
+    background: transparent;
+    border-color: #FFFFFF;
+}
+
+.destaque .btn.secundario:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+}
+
+/* The blue focus ring would be invisible on the blue banner: use white here (as in the footer) */
+.destaque :focus-visible {
+    outline-color: #FFFFFF;
+}
+
+.destaque-nota {
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--topo-utilizador);
+}
+
+.destaque-ilustracao svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Below 800px the illustration goes under the text, smaller and centered.
+   (This block is here, next to the banner rules, because it only concerns the banner.) */
+@media (max-width: 800px) {
+    .destaque {
+        grid-template-columns: 1fr;
+    }
+
+    .destaque-ilustracao {
+        max-width: 320px;
+        margin: 0 auto;
+    }
 }
 
 .passos {
@@ -1288,7 +1370,11 @@ a.indicador:hover {
 
     /* Home page */
     .destaque {
-        padding: 1.5rem 1.25rem;
+        padding: 1.5rem 1.25rem 0;
+    }
+
+    .destaque-conteudo {
+        padding-bottom: 1.5rem;
     }
 
     .destaque h1 {
