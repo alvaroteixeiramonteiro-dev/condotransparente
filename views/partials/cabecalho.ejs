@@ -13,6 +13,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><%= titulo %> · CondoTransparente</title>
         <link rel="stylesheet" href="/css/estilos.css">
+        <%# Icon of the site, shown in the browser tab: SVG for modern browsers, favicon.ico for old ones,
+            a PNG for the iPhone/iPad home screen. theme-color tints the address bar on phones. %>
+        <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon.ico" sizes="48x48">
+        <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+        <meta name="theme-color" content="#1d4ed8">
         <%# defer: the script runs after the page is read; it closes the menu on narrow screens %>
         <script src="/js/menu.js" defer></script>
     </head>
@@ -20,7 +26,9 @@
         <header class="topo">
             <%# Left side: logo and, when logged in, the greeting %>
             <div class="topo-marca">
-                <a href="/" class="logo">CondoTransparente</a>
+                <%# The picture is decoration (alt=""): the name next to it already says what the link is.
+                    width and height reserve the space, so the text does not jump while the image loads. %>
+                <a href="/" class="logo"><img src="/img/logo.svg" alt="" width="28" height="28"><span>CondoTransparente</span></a>
                 <% if (utilizador) { %>
                     <span class="utilizador">Olá, <%= utilizador.nome %>!</span>
                 <% } %>

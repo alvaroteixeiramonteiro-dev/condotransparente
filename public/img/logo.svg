@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- CondoTransparente icon: a condominium building (white) on a blue rounded square,
+       with a green "check" badge for a resolved occurrence. Drawn only with simple shapes. -->
+  <rect width="64" height="64" rx="14" fill="#1d4ed8"/>
+  <!-- Building body -->
+  <rect x="14" y="10" width="32" height="42" rx="3" fill="#ffffff"/>
+  <!-- Windows (2 columns x 3 rows) -->
+  <g fill="#1d4ed8">
+    <rect x="20" y="16" width="8" height="7" rx="1"/>
+    <rect x="32" y="16" width="8" height="7" rx="1"/>
+    <rect x="20" y="27" width="8" height="7" rx="1"/>
+    <rect x="32" y="27" width="8" height="7" rx="1"/>
+    <!-- Door -->
+    <rect x="25" y="39" width="10" height="13" rx="1.5"/>
+  </g>
+  <!-- Check badge: green circle with a white ring and a white check mark -->
+  <circle cx="46" cy="46" r="12" fill="#15803d" stroke="#ffffff" stroke-width="3"/>
+  <path d="M40.5 46.5 L44.5 50.5 L52 42" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
