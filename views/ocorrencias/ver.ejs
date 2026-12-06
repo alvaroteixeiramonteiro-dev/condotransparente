@@ -2,6 +2,7 @@
 <%# Variables from routes/ocorrencias.js: titulo (page title) and ocorrencia (one row: titulo, descricao, prioridade, estado,
     data_registo, condominio and proximo = the one-click "Resolver" button, undefined when already resolved). %>
 <%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Ocorrências', href: '/ocorrencias' }, { texto: ocorrencia.titulo } ] }) %>
 
 <h1><%= ocorrencia.titulo %></h1>
 

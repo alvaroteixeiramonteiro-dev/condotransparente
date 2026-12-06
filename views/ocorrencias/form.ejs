@@ -1,6 +1,7 @@
 <%# Form to create or edit an occurrence. Rendered by GET /ocorrencias/novo and by POST /ocorrencias/novo when validation fails. %>
 <%# Variables from routes/ocorrencias.js: titulo (page title), acao (where the form is sent), ocorrencia (the field values), condominios, prioridades, estados (lists for the dropdowns) and erros (array). %>
 <%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Ocorrências', href: '/ocorrencias' }, { texto: titulo } ] }) %>
 <h1><%= titulo %></h1>
 
 <%# Server-side validation errors (empty list = nothing shown) %>

@@ -4,6 +4,7 @@
     proprio (true when the user being edited is the logged-in one), dados (nome, email, papel of the form)
     and erros (array). The form data is NOT called "utilizador": that name is the logged-in user, used by the header. %>
 <%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Utilizadores', href: '/admin/utilizadores' }, { texto: titulo } ] }) %>
 <h1><%= titulo %></h1>
 
 <%# Server-side validation errors (empty list = nothing shown) %>

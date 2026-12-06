@@ -1,0 +1,14 @@
+<%# Breadcrumbs: shows where the page is inside the site ("Ocorrências › Nova ocorrência"). %>
+<%# Variable "itens": an array of { texto, href }. Every item has a link except the LAST one, which is the current page
+    (no "href"; it gets aria-current="page"). The texts are escaped by EJS, so a title typed by a user is safe. -%>
+<nav class="migalhas" aria-label="Migalhas de pão">
+    <ol>
+        <% itens.forEach((item, i) => { %>
+            <% if (i === itens.length - 1) { %>
+                <li aria-current="page"><%= item.texto %></li>
+            <% } else { %>
+                <li><a href="<%= item.href %>"><%= item.texto %></a></li>
+            <% } %>
+        <% }) %>
+    </ol>
+</nav>

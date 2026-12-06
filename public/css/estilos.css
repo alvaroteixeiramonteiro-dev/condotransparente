@@ -77,6 +77,33 @@ h1, h2 {
     line-height: 1.25;
 }
 
+/* Breadcrumbs: a row of links with a "›" between them; the last item (the current page) is plain text */
+.migalhas {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.migalhas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.migalhas li + li::before {
+    content: "\203A"; /* the single angle quotation mark */
+    content: "\203A" / ""; /* empty alternative text: screen readers skip it (the list already says the order) */
+    margin-right: 0.5rem;
+    color: var(--texto-suave);
+}
+
+.migalhas [aria-current="page"] {
+    color: var(--texto-suave);
+    overflow-wrap: anywhere;
+}
+
 h1 {
     margin: 0 0 1.5rem;
     font-size: 1.75rem;

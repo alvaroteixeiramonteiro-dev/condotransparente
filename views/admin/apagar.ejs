@@ -2,6 +2,7 @@
 <%# Variables from routes/admin.js: titulo (page title), alvo (the user to delete: id_utilizador, nome, email, papel),
     totais (condominios, ocorrencias of that user) and erros (array). "utilizador" (header) is the logged-in administrator. %>
 <%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Utilizadores', href: '/admin/utilizadores' }, { texto: 'Apagar utilizador' } ] }) %>
 
 <h1>Apagar utilizador</h1>
 

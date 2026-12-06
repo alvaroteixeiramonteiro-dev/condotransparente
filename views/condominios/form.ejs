@@ -1,6 +1,7 @@
 <%# Form to create a condominium. Rendered by GET /condominios/novo and by POST /condominios/novo when validation fails. %>
 <%# Variables from routes/condominios.js: titulo (page title), acao (where the form is sent), condominio (nome and morada) and erros (array). %>
 <%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Condomínios', href: '/condominios' }, { texto: titulo } ] }) %>
 <h1><%= titulo %></h1>
 
 <%# Server-side validation errors (empty list = nothing shown) %>

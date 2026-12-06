@@ -2,6 +2,7 @@
 <%# Variables from routes/eventos.js: titulo (page title), acao (where the form is sent), evento (titulo, descricao,
     dia as "YYYY-MM-DD", hora as "HH:MM" or empty) and erros (array). %>
 <%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Agenda', href: '/eventos' }, { texto: titulo } ] }) %>
 <h1><%= titulo %></h1>
 
 <%# Server-side validation errors (empty list = nothing shown) %>
