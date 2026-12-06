@@ -699,12 +699,6 @@ button.perigo:hover,
     outline-color: #FFFFFF;
 }
 
-.destaque-nota {
-    margin: 1rem 0 0;
-    font-size: 0.9rem;
-    color: var(--topo-utilizador);
-}
-
 .destaque-ilustracao svg {
     display: block;
     width: 100%;
