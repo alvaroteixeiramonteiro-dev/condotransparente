@@ -19,6 +19,8 @@
         <link rel="icon" href="/favicon.ico" sizes="48x48">
         <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
         <meta name="theme-color" content="#1d4ed8">
+        <%# Theme: NOT deferred, so the saved theme is applied before the page is drawn (no flash of the wrong colors) %>
+        <script src="/js/tema.js"></script>
         <%# defer: the script runs after the page is read; it closes the menu on narrow screens %>
         <script src="/js/menu.js" defer></script>
     </head>
@@ -37,7 +39,8 @@
                 A logged-in user has many links, so they sit inside a <details class="menu">: on narrow screens
                 it is collapsed behind a "Menu" button (public/js/menu.js), on wide screens it is always open and
                 the button is hidden. It is sent open, so without JavaScript every link is still visible.
-                A visitor has only two links, so no menu is needed. %>
+                A visitor has only two links, so no menu is needed.
+                The theme selector (partials/tema.ejs) is the last item of both. %>
             <nav aria-label="Navegação principal">
                 <% if (utilizador) { %>
                     <details class="menu" open>
@@ -57,11 +60,13 @@
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
                                 <a href="/logout">Sair</a>
                             <% } %>
+                            <%- include('tema') %>
                         </div>
                     </details>
                 <% } else { %>
                     <a href="/login"<%- ativo('/login') %>>Entrar</a>
                     <a href="/registo"<%- ativo('/registo') %>>Criar conta</a>
+                    <%- include('tema') %>
                 <% } %>
             </nav>
         </header>

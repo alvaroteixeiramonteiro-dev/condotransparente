@@ -1,0 +1,12 @@
+<%# Theme selector: Automatic (follows the system), Light or Dark. Included by the header, once for visitors and once inside
+    the menu of logged-in users. It starts hidden: public/js/tema.js shows it and saves the choice in the browser
+    (localStorage), because without JavaScript it could not do anything. The label is read by screen readers only;
+    the text of the options ("Tema: ...") and the title tell sighted users what it is for. -%>
+<div class="tema" hidden>
+    <label for="tema" class="so-leitor">Tema de cores</label>
+    <select id="tema" title="Tema de cores">
+        <option value="sistema">Tema: auto</option>
+        <option value="claro">Tema: claro</option>
+        <option value="escuro">Tema: escuro</option>
+    </select>
+</div>
