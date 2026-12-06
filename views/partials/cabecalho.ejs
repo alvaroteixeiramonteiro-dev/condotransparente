@@ -13,6 +13,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><%= titulo %> · CondoTransparente</title>
         <link rel="stylesheet" href="/css/estilos.css">
+        <%# defer: the script runs after the page is read; it closes the menu on narrow screens %>
+        <script src="/js/menu.js" defer></script>
     </head>
     <body>
         <header class="topo">
@@ -23,21 +25,32 @@
                     <span class="utilizador">Olá, <%= utilizador.nome %>!</span>
                 <% } %>
             </div>
-            <%# Right side: main navigation. The link of the current section gets aria-current="page". %>
+            <%# Right side: main navigation. The link of the current section gets aria-current="page".
+                A logged-in user has many links, so they sit inside a <details class="menu">: on narrow screens
+                it is collapsed behind a "Menu" button (public/js/menu.js), on wide screens it is always open and
+                the button is hidden. It is sent open, so without JavaScript every link is still visible.
+                A visitor has only two links, so no menu is needed. %>
             <nav aria-label="Navegação principal">
-                <% if (utilizador && utilizador.papel === 'admin_software') { %>
-                    <%# Software administrator: dashboard, user management and the own account %>
-                    <a href="/"<%- ativo('/') %>>Painel</a>
-                    <a href="/admin/utilizadores"<%- ativo('/admin') %>>Utilizadores</a>
-                    <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
-                    <a href="/logout">Sair</a>
-                <% } else if (utilizador) { %>
-                    <a href="/"<%- ativo('/') %>>Painel</a>
-                    <a href="/condominios"<%- ativo('/condominios') %>>Condomínios</a>
-                    <a href="/ocorrencias"<%- ativo('/ocorrencias') %>>Ocorrências</a>
-                    <a href="/eventos"<%- ativo('/eventos') %>>Agenda</a>
-                    <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
-                    <a href="/logout">Sair</a>
+                <% if (utilizador) { %>
+                    <details class="menu" open>
+                        <summary>Menu</summary>
+                        <div class="menu-links">
+                            <% if (utilizador.papel === 'admin_software') { %>
+                                <%# Software administrator: dashboard, user management and the own account %>
+                                <a href="/"<%- ativo('/') %>>Painel</a>
+                                <a href="/admin/utilizadores"<%- ativo('/admin') %>>Utilizadores</a>
+                                <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
+                                <a href="/logout">Sair</a>
+                            <% } else { %>
+                                <a href="/"<%- ativo('/') %>>Painel</a>
+                                <a href="/condominios"<%- ativo('/condominios') %>>Condomínios</a>
+                                <a href="/ocorrencias"<%- ativo('/ocorrencias') %>>Ocorrências</a>
+                                <a href="/eventos"<%- ativo('/eventos') %>>Agenda</a>
+                                <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
+                                <a href="/logout">Sair</a>
+                            <% } %>
+                        </div>
+                    </details>
                 <% } else { %>
                     <a href="/login"<%- ativo('/login') %>>Entrar</a>
                     <a href="/registo"<%- ativo('/registo') %>>Criar conta</a>

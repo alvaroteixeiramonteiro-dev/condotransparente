@@ -168,6 +168,18 @@ a:hover {
     border-bottom: 3px solid transparent;
 }
 
+/* The logged-in menu: on wide screens the links sit in a row and the "Menu" button is hidden */
+.menu summary {
+    display: none;
+}
+
+.menu-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.25rem;
+}
+
 .topo nav a:hover {
     color: var(--texto);
     background: var(--superficie-suave);
@@ -1157,6 +1169,62 @@ a.indicador:hover {
     .topo nav a {
         min-height: 2.75rem;
         padding: 0 0.6rem;
+    }
+
+    /* The menu takes the whole width of the header (its parent <nav> is a flex row) */
+    .menu {
+        flex: 1;
+    }
+
+    /* The "Menu" button: shown only here. The three-bar / cross icon is decorative, so it has an empty
+       alternative text (the second "content" line is ignored by browsers that do not know that syntax). */
+    .menu summary {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        margin-bottom: 0.5rem;
+        padding: 0 0.9rem;
+        background: var(--superficie);
+        border: 1px solid var(--borda-forte);
+        border-radius: var(--raio);
+        color: var(--cor-principal);
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .menu summary::-webkit-details-marker {
+        display: none; /* Safari's own arrow */
+    }
+
+    .menu summary::before {
+        content: "\2630";
+        content: "\2630" / "";
+    }
+
+    .menu[open] summary::before {
+        content: "\2715";
+        content: "\2715" / "";
+    }
+
+    /* Open menu: one link per line, the current page marked by a bar on the left (and its color) */
+    .menu-links {
+        flex-direction: column;
+        gap: 0;
+        margin-bottom: 0.5rem;
+        border-top: 1px solid var(--borda);
+    }
+
+    .topo .menu-links a {
+        border-top: 0;
+        border-bottom: 1px solid var(--borda);
+    }
+
+    .topo .menu-links a[aria-current="page"] {
+        background: var(--cor-principal-suave);
+        border-bottom-color: var(--borda);
+        box-shadow: inset 4px 0 0 var(--cor-principal);
     }
 
     main {
