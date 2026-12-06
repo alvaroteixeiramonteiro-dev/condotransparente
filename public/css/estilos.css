@@ -474,6 +474,15 @@ button.perigo:hover,
     border-bottom: 0;
 }
 
+/* Medium screens: tighter cell padding, so the occurrences table (7 columns) fits without sideways scrolling.
+   (This block is here, next to the table rules, because it only concerns tables.) */
+@media (max-width: 860px) {
+    .tabela th,
+    .tabela td {
+        padding: 12px 8px;
+    }
+}
+
 .tabela tbody tr:hover {
     background: var(--fundo);
 }
@@ -897,6 +906,25 @@ a.indicador:hover {
 .ver-mais {
     margin: 0.75rem 0 2rem;
     text-align: right;
+}
+
+/* Age of an occurrence, under the date; a stalled one is also bold, and its text says "Parada" */
+.idade {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+    white-space: normal;
+}
+
+.idade.parada {
+    color: var(--aviso-texto);
+    font-weight: 700;
+}
+
+/* On the detail page the age stays on the same line as the date */
+.ficha .idade {
+    display: inline;
+    font-size: inherit;
 }
 
 /* Next events on the dashboard */

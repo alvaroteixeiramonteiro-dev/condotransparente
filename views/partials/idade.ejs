@@ -1,0 +1,4 @@
+<%# How old an occurrence is. Included by the occurrences list, the detail page and the dashboard. -%>
+<%# Variable "o": a row that went through acrescentarIdade() (utils/idade.js), with "idade" (text) and "parada" (true/false).
+    A stalled occurrence says so in words ("Parada há 8 dias"), so the warning does not depend on color. -%>
+<% if (o.parada) { %><span class="idade parada">Parada <%= o.idade %></span><% } else { %><span class="idade"><%= o.idade %></span><% } %>

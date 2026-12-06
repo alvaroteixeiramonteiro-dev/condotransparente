@@ -74,13 +74,15 @@ INSERT INTO `condominios` (`id_condominio`, `id_utilizador`, `nome`, `morada`) V
 (1, 1, 'Edifício Flores', 'Rua das Flores 25, 4425-123 Maia'),
 (2, 1, 'Condomínio Mira Maia', 'Avenida da Boa Vista 118, 4470-210 Maia');
 
+-- The registration dates are relative to the day the script is imported (NOW), so the demo always
+-- shows occurrences of different ages (and some stalled ones).
 INSERT INTO `ocorrencias` (`id_condominio`, `titulo`, `descricao`, `prioridade`, `estado`, `data_registo`) VALUES
-(1, 'Elevador desativado', 'O elevador do bloco A parou no 2.º andar e está fora de serviço.', 'Alta', 'Em curso', '2026-11-29 09:15:00'),
-(1, 'Lâmpada fundida na garagem', 'Lâmpada do piso -1, junto à entrada das arrecadações.', 'Baixa', 'Pendente', '2026-11-30 18:40:00'),
-(1, 'Infiltração na entrada do prédio', 'Mancha de humidade no teto do hall, depois da chuva forte.', 'Média', 'Pendente', '2026-12-01 08:05:00'),
-(2, 'Portão da garagem não fecha', NULL, 'Alta', 'Pendente', '2026-12-01 17:30:00'),
-(2, 'Limpeza das escadas', 'Reforçar a limpeza das escadas aos fins de semana.', 'Baixa', 'Resolvida', '2026-11-25 10:00:00'),
-(2, 'Interfone sem som', 'O interfone do 3.º esquerdo deixou de funcionar.', 'Média', 'Em curso', '2026-11-27 14:20:00');
+(1, 'Elevador desativado', 'O elevador do bloco A parou no 2.º andar e está fora de serviço.', 'Alta', 'Em curso', DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(1, 'Lâmpada fundida na garagem', 'Lâmpada do piso -1, junto à entrada das arrecadações.', 'Baixa', 'Pendente', DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(1, 'Infiltração na entrada do prédio', 'Mancha de humidade no teto do hall, depois da chuva forte.', 'Média', 'Pendente', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(2, 'Portão da garagem não fecha', NULL, 'Alta', 'Pendente', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(2, 'Limpeza das escadas', 'Reforçar a limpeza das escadas aos fins de semana.', 'Baixa', 'Resolvida', DATE_SUB(NOW(), INTERVAL 14 DAY)),
+(2, 'Interfone sem som', 'O interfone do 3.º esquerdo deixou de funcionar.', 'Média', 'Em curso', DATE_SUB(NOW(), INTERVAL 12 DAY));
 
 -- Demo events. The dates are relative to the day the script is imported (CURDATE),
 -- so the agenda always shows past and upcoming events.

@@ -1,7 +1,7 @@
 <%# Dashboard of a condominium administrator. Rendered by GET / (routes/painel.js) for this role. %>
 <%# Variables: titulo (page title), condominios (how many the user has), totais (pendentes, em_curso, resolvidas,
     urgentes) and porTratar (the occurrences that need attention: id_ocorrencia, titulo, prioridade, estado,
-    data_registo, condominio), proximos (the next events: id_evento, titulo, dia as "YYYY-MM-DD", hora as "HH:MM" or null)
+    data_registo, condominio, idade, parada), diasParada (days without a solution until an occurrence counts as stalled), proximos (the next events: id_evento, titulo, dia as "YYYY-MM-DD", hora as "HH:MM" or null)
     and calendario (the month grid, used by partials/calendario.ejs). Everything belongs to the logged-in user. %>
 <%- include('../partials/cabecalho') %>
 
@@ -21,7 +21,8 @@
         <% if (abertas === 0) { %>
             Tudo em dia: não há ocorrências por tratar.
         <% } else { %>
-            Tem <%= abertas %> ocorrência<%= abertas === 1 ? '' : 's' %> por tratar.
+            Tem <%= abertas %> ocorrência<%= abertas === 1 ? '' : 's' %> por tratar<% if (totais.paradas > 0) { %>
+            (<strong><%= totais.paradas %> parada<%= totais.paradas === 1 ? '' : 's' %> há <%= diasParada %> dias ou mais</strong>)<% } %>.
         <% } %>
     </p>
 
@@ -146,7 +147,8 @@
                         <td data-label="Condomínio"><%= o.condominio %></td>
                         <td data-label="Prioridade"><span class="etiqueta" data-valor="<%= o.prioridade %>"><%= o.prioridade %></span></td>
                         <td data-label="Estado"><span class="etiqueta" data-valor="<%= o.estado %>"><%= o.estado %></span></td>
-                        <td data-label="Data de registo" class="data"><%= o.data_registo.toLocaleDateString('pt-PT') %></td>
+                        <%# The div keeps the date and the age together as ONE block on small screens (the cell is a flex row there) %>
+                        <td data-label="Data de registo" class="data"><div><%= o.data_registo.toLocaleDateString('pt-PT') %> <%- include('../partials/idade', { o }) %></div></td>
                     </tr>
                 <% }) %>
                 </tbody>

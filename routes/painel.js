@@ -3,6 +3,7 @@
 // the users; the condominium administrator sees the numbers of their own condominiums and occurrences.
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
+const { DIAS_PARADA, acrescentarIdade } = require('../utils/idade'); // Age of an occurrence and stalled flag
 
 const router = express.Router();
 
@@ -165,16 +166,18 @@ async function dadosCondominio(idUtilizador, textoMes) {
         `SELECT COUNT(CASE WHEN o.estado = 'Pendente' THEN 1 END) AS pendentes,
                 COUNT(CASE WHEN o.estado = 'Em curso' THEN 1 END) AS em_curso,
                 COUNT(CASE WHEN o.estado = 'Resolvida' THEN 1 END) AS resolvidas,
-                COUNT(CASE WHEN o.prioridade = 'Alta' AND o.estado <> 'Resolvida' THEN 1 END) AS urgentes
+                COUNT(CASE WHEN o.prioridade = 'Alta' AND o.estado <> 'Resolvida' THEN 1 END) AS urgentes,
+                COUNT(CASE WHEN o.estado <> 'Resolvida' AND DATEDIFF(CURDATE(), o.data_registo) >= ? THEN 1 END) AS paradas
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
          WHERE c.id_utilizador = ?`,
-        [idUtilizador]
+        [DIAS_PARADA, idUtilizador] // the values follow the order of the ? placeholders
     );
     // The five occurrences that most need attention: not resolved, high priority first and,
     // inside each priority, the oldest first. FIELD() gives the position of the value in the list.
     const [porTratar] = await db.query(
-        `SELECT o.id_ocorrencia, o.titulo, o.prioridade, o.estado, o.data_registo, c.nome AS condominio
+        `SELECT o.id_ocorrencia, o.titulo, o.prioridade, o.estado, o.data_registo, c.nome AS condominio,
+                DATEDIFF(CURDATE(), o.data_registo) AS dias
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
          WHERE c.id_utilizador = ? AND o.estado <> 'Resolvida'
@@ -182,6 +185,8 @@ async function dadosCondominio(idUtilizador, textoMes) {
          LIMIT 5`,
         [idUtilizador]
     );
+    acrescentarIdade(porTratar); // adds the age ("há 5 dias") and the stalled flag to each row
+
     // The next five events of the agenda, from today on
     const [proximos] = await db.query(
         `SELECT id_evento, titulo, DATE_FORMAT(data_evento, '%Y-%m-%d') AS dia, TIME_FORMAT(hora_inicio, '%H:%i') AS hora
@@ -191,7 +196,7 @@ async function dadosCondominio(idUtilizador, textoMes) {
          LIMIT 5`,
         [idUtilizador]
     );
-    return { titulo: 'Painel', condominios, totais, porTratar, proximos, calendario: await dadosCalendario(idUtilizador, textoMes) };
+    return { titulo: 'Painel', condominios, totais, porTratar, diasParada: DIAS_PARADA, proximos, calendario: await dadosCalendario(idUtilizador, textoMes) };
 }
 
 // GET / - visitors see the landing page; each role sees its own dashboard

@@ -4,6 +4,7 @@ const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
 const exigirPapel = require('../middleware/papel'); // Role-based access control
+const { acrescentarIdade } = require('../utils/idade'); // Age of an occurrence ("há 5 dias") and stalled flag
 
 const router = express.Router();
 
@@ -54,7 +55,8 @@ router.get('/', async (req, res) => {
     // JOIN links each occurrence to its condominium.
     // Columns are prefixed (o. / c.) because id_condominio exists in both tables.
     const [ocorrencias] = await db.query(
-        `SELECT o.id_ocorrencia, o.titulo, o.prioridade, o.estado, o.data_registo, c.nome AS condominio
+        `SELECT o.id_ocorrencia, o.titulo, o.prioridade, o.estado, o.data_registo, c.nome AS condominio,
+                DATEDIFF(CURDATE(), o.data_registo) AS dias
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
          WHERE ${condicoes.join(' AND ')}
@@ -62,7 +64,9 @@ router.get('/', async (req, res) => {
         valores
     );
 
-    // Each row gets its one-click button (undefined when the occurrence is already resolved)
+    // Each row gets its age ("há 5 dias") and the stalled flag, and its one-click button
+    // (undefined when the occurrence is already resolved)
+    acrescentarIdade(ocorrencias);
     ocorrencias.forEach(o => {
         o.proximo = botaoEstado(o.estado);
     });
@@ -194,7 +198,7 @@ router.get('/:id', async (req, res) => {
     // just by changing the number in the address.
     const [linhas] = await db.query(
         `SELECT o.id_ocorrencia, o.titulo, o.descricao, o.prioridade, o.estado, o.data_registo,
-                c.nome AS condominio
+                c.nome AS condominio, DATEDIFF(CURDATE(), o.data_registo) AS dias
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
          WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
@@ -207,6 +211,7 @@ router.get('/:id', async (req, res) => {
         return res.status(404).render('404', { titulo: 'Ocorrência não encontrada' });
     }
 
+    acrescentarIdade(linhas); // adds the age and the stalled flag to the row
     linhas[0].proximo = botaoEstado(linhas[0].estado); // the one-click button (undefined when resolved)
     res.render('ocorrencias/ver', { titulo: linhas[0].titulo, ocorrencia: linhas[0] });
 });

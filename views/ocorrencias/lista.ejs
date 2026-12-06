@@ -77,7 +77,8 @@
                 <td data-label="Prioridade"><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></td>
                 <td data-label="Estado"><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></td>
                 <%# data_registo arrives as a Date object: format it as dd/mm/yyyy %>
-                <td data-label="Data de registo" class="data"><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></td>
+                <%# The div keeps the date and the age together as ONE block on small screens (the cell is a flex row there) %>
+                <td data-label="Data de registo" class="data"><div><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %> <%- include('../partials/idade', { o: ocorrencia }) %></div></td>
                 <td>
                     <%# One click marks the occurrence as resolved (POST /ocorrencias/:id/estado). "proximo" comes from the
                         route and is undefined when the occurrence is already resolved: then there is no button.

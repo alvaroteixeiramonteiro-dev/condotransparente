@@ -17,7 +17,7 @@
         <dt>Estado</dt>
         <dd><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></dd>
         <dt>Data de registo</dt>
-        <dd><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %></dd>
+        <dd><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %> · <%- include('../partials/idade', { o: ocorrencia }) %></dd>
         <dt>Descrição</dt>
         <%# No spaces inside the tags: pre-wrap would show them %>
         <dd class="descricao"><%= ocorrencia.descricao || '—' %></dd>
