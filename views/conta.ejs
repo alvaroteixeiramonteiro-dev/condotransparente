@@ -37,8 +37,10 @@
     <p>Esta ação é irreversível: a sua conta, todos os condomínios, todas as ocorrências e todos os eventos da agenda serão apagados.</p>
 
     <%# The password is asked again to confirm. No data-minimo: this field must not enforce rules. %>
+    <%# data-confirmar: public/js/confirmar.js asks for confirmation in a dialog box before sending the form %>
     <form action="/conta/apagar" method="post" class="formulario"
-          onsubmit="return confirm('Apagar a conta e todos os dados? Isto não se pode desfazer.');">
+          data-confirmar="Apagar a conta e todos os dados? Isto não se pode desfazer."
+          data-confirmar-titulo="Apagar a conta" data-confirmar-botao="Apagar a conta">
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
 

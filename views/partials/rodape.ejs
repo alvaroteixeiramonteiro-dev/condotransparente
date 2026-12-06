@@ -1,8 +1,24 @@
-        </main>
+</main>
         <footer class="rodape">
             <p>&copy; 2026 CondoTransparente. Todos os direitos reservados.</p>
             <a href="/privacidade">Política de Privacidade</a>
         </footer>
+        <%# Confirmation box used by every form with a data-confirmar attribute (public/js/confirmar.js).
+            Only logged-in users have such forms. The form method="dialog" closes the box and gives the value
+            of the clicked button to the script. The first button (Cancelar) has the focus when it opens, the safe choice. %>
+        <% if (utilizador) { %>
+            <dialog id="dialogo-confirmar" class="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-mensagem">
+                <form method="dialog">
+                    <h2 id="dialogo-titulo">Confirmar</h2>
+                    <p id="dialogo-mensagem"></p>
+                    <div class="acoes">
+                        <button type="submit" value="cancelar" class="secundario" autofocus>Cancelar</button>
+                        <button type="submit" value="confirmar" class="perigo" id="dialogo-botao">Apagar</button>
+                    </div>
+                </form>
+            </dialog>
+        <% } %>
         <script src="/js/validacao.js"></script>
+        <script src="/js/confirmar.js"></script>
     </body>
 </html>

@@ -38,9 +38,9 @@
             </form>
         <% } %>
         <a href="/ocorrencias" class="btn secundario">Voltar</a>
-        <%# Delete changes data, so it is a POST form (never a link), with a confirmation %>
+        <%# Delete changes data, so it is a POST form (never a link), with a confirmation (dialog box, public/js/confirmar.js) %>
         <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/apagar" class="acao-fim"
-            onsubmit="return confirm('Apagar esta ocorrência?');">
+            data-confirmar="Apagar a ocorrência «<%= ocorrencia.titulo %>»?" data-confirmar-titulo="Apagar ocorrência">
             <button type="submit" class="perigo">Apagar</button>
         </form>
     </div>

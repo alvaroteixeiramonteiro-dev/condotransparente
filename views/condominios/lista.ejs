@@ -45,9 +45,9 @@
                 <div class="acoes">
                     <a href="/condominios/<%= condominio.id_condominio %>/editar" class="btn secundario pequeno">Editar</a>
                     <%# Delete is a POST form (not a link), because it changes data.
-                        onsubmit asks for confirmation: Cancel stops the form from being sent. %>
+                        data-confirmar: a dialog box asks first (public/js/confirmar.js); Cancel stops the form from being sent. %>
                     <form method="post" action="/condominios/<%= condominio.id_condominio %>/apagar"
-                        onsubmit="return confirm('Apagar este condomínio?');">
+                        data-confirmar="Apagar o condomínio «<%= condominio.nome %>»?" data-confirmar-titulo="Apagar condomínio">
                         <button type="submit" class="perigo pequeno">Apagar</button>
                     </form>
                 </div>

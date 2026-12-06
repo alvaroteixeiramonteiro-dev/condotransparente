@@ -1257,6 +1257,35 @@ a.indicador:hover {
     }
 }
 
+/* Confirmation dialog (the <dialog> element): centered by the browser, with a dark backdrop */
+.dialogo {
+    width: min(28rem, calc(100% - 2rem));
+    padding: 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-lg);
+    box-shadow: var(--sombra-md);
+}
+
+.dialogo::backdrop {
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.dialogo h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+}
+
+.dialogo p {
+    margin: 0 0 1.5rem;
+    overflow-wrap: anywhere; /* a long title does not break the box */
+}
+
+.dialogo .acoes {
+    justify-content: flex-end;
+}
+
 /* 11. Small screens
    All the rules for narrow screens stay together, at the end of the file, so that
    they come after (and override) the rules above. */
