@@ -58,24 +58,8 @@
             </div>
         <% } %>
 
-        <%# Sorting. On large screens the column headings of the table are the sort links, so these two fields are hidden
-            (display: none in the CSS) but still sent with the form, which keeps the current sorting when searching.
-            On small screens the table heading is hidden, so these fields are shown instead. %>
-        <div class="campo ordenar-movel">
-            <label for="ordem">Ordenar por</label>
-            <select id="ordem" name="ordem">
-                <% colunas.forEach(c => { %>
-                    <option value="<%= c.chave %>" <%= c.chave === ordem ? 'selected' : '' %>><%= c.texto %></option>
-                <% }) %>
-            </select>
-        </div>
-        <div class="campo ordenar-movel">
-            <label for="dir">Ordem</label>
-            <select id="dir" name="dir">
-                <option value="asc" <%= sentido === 'asc' ? 'selected' : '' %>>Crescente</option>
-                <option value="desc" <%= sentido === 'desc' ? 'selected' : '' %>>Decrescente</option>
-            </select>
-        </div>
+        <%# Sorting fields for small screens (partials/ordenacao.ejs) %>
+        <%- include('../partials/ordenacao') %>
 
         <button type="submit">Pesquisar</button>
         <a href="/ocorrencias" class="btn secundario">Limpar</a> <%# Back to the list without search, filters or sorting %>
@@ -145,23 +129,8 @@
     </table>
     </div>
 
-    <%# Pages: only shown when there is more than one. The links keep the search, the filters and the sorting.
-        The unavailable button is a span with aria-disabled (not a link), so it cannot be clicked or focused. %>
-    <% if (totalPaginas > 1) { %>
-        <nav class="paginacao" aria-label="Paginação">
-            <% if (pagina > 1) { %>
-                <a href="<%= ligacao({ pagina: pagina - 1 }) %>" class="btn secundario" rel="prev">← Anterior</a>
-            <% } else { %>
-                <span class="btn secundario desativado" aria-disabled="true">← Anterior</span>
-            <% } %>
-            <span class="paginacao-estado">Página <%= pagina %> de <%= totalPaginas %></span>
-            <% if (pagina < totalPaginas) { %>
-                <a href="<%= ligacao({ pagina: pagina + 1 }) %>" class="btn secundario" rel="next">Seguinte →</a>
-            <% } else { %>
-                <span class="btn secundario desativado" aria-disabled="true">Seguinte →</span>
-            <% } %>
-        </nav>
-    <% } %>
+    <%# Pages (partials/paginacao.ejs): only shown when there is more than one %>
+    <%- include('../partials/paginacao') %>
 <% } %>
 
 <%- include('../partials/rodape') %>

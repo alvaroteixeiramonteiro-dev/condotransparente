@@ -1,0 +1,19 @@
+<%# Pages of a list: only shown when there is more than one. Included by the administrator's and the resident's lists.
+    Variables: pagina, totalPaginas and ligacao (builds a link to the same list with something changed, so the links keep
+    the search, the filters and the sorting). The unavailable button is a span with aria-disabled (not a link),
+    so it cannot be clicked or focused. %>
+<% if (totalPaginas > 1) { %>
+    <nav class="paginacao" aria-label="Paginação">
+        <% if (pagina > 1) { %>
+            <a href="<%= ligacao({ pagina: pagina - 1 }) %>" class="btn secundario" rel="prev">← Anterior</a>
+        <% } else { %>
+            <span class="btn secundario desativado" aria-disabled="true">← Anterior</span>
+        <% } %>
+        <span class="paginacao-estado">Página <%= pagina %> de <%= totalPaginas %></span>
+        <% if (pagina < totalPaginas) { %>
+            <a href="<%= ligacao({ pagina: pagina + 1 }) %>" class="btn secundario" rel="next">Seguinte →</a>
+        <% } else { %>
+            <span class="btn secundario desativado" aria-disabled="true">Seguinte →</span>
+        <% } %>
+    </nav>
+<% } %>

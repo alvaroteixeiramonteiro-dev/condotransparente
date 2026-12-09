@@ -1,0 +1,33 @@
+<%# One occurrence of the resident's condominium (read-only). Rendered by GET /meu-condominio/ocorrencias/:id. %>
+<%# Variables from routes/condomino.js: titulo (page title) and ocorrencia (one row: titulo, descricao, prioridade, estado, data_registo,
+    condominio, minha = true when this resident reported it, and idade/parada from utils/idade.js). %>
+<%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Ocorrências', href: '/meu-condominio/ocorrencias' }, { texto: ocorrencia.titulo } ] }) %>
+
+<h1><%= ocorrencia.titulo %></h1>
+
+<section class="ficha">
+    <dl>
+        <dt>Condomínio</dt>
+        <dd><%= ocorrencia.condominio %></dd>
+        <dt>Prioridade</dt>
+        <dd><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></dd>
+        <dt>Estado</dt>
+        <dd><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></dd>
+        <dt>Data de registo</dt>
+        <dd><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %> · <%- include('../partials/idade', { o: ocorrencia }) %></dd>
+        <% if (ocorrencia.minha) { %>
+            <dt>Reportada por</dt>
+            <dd>Você</dd>
+        <% } %>
+        <dt>Descrição</dt>
+        <dd class="descricao"><%= ocorrencia.descricao || '—' %></dd>
+    </dl>
+
+    <%# Read-only: the only action is to go back. Only the administrator changes an occurrence. %>
+    <div class="acoes">
+        <a href="/meu-condominio/ocorrencias" class="btn secundario">Voltar</a>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>

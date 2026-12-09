@@ -1,0 +1,19 @@
+<%# Sorting fields of a list's search form. Variables: colunas (options), ordem and sentido (chosen sorting).
+    On large screens the column headings of the table are the sort links, so these two fields are hidden
+    (display: none in the CSS) but still sent with the form, which keeps the current sorting when searching.
+    On small screens the table heading is hidden, so these fields are shown instead. %>
+<div class="campo ordenar-movel">
+    <label for="ordem">Ordenar por</label>
+    <select id="ordem" name="ordem">
+        <% colunas.forEach(c => { %>
+            <option value="<%= c.chave %>" <%= c.chave === ordem ? 'selected' : '' %>><%= c.texto %></option>
+        <% }) %>
+    </select>
+</div>
+<div class="campo ordenar-movel">
+    <label for="dir">Ordem</label>
+    <select id="dir" name="dir">
+        <option value="asc" <%= sentido === 'asc' ? 'selected' : '' %>>Crescente</option>
+        <option value="desc" <%= sentido === 'desc' ? 'selected' : '' %>>Decrescente</option>
+    </select>
+</div>

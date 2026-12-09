@@ -1,0 +1,89 @@
+<%# The occurrences of the resident's condominium (read-only). Rendered by GET /meu-condominio/ocorrencias. %>
+<%# Variables from routes/condomino.js: titulo (page title), condominio (name of the resident's condominium), ocorrencias (the rows
+    of THIS page), total (rows found), pagina and totalPaginas, q / estado / prioridade (chosen filters), ordem and sentido (chosen
+    sorting), estados and prioridades (options of the dropdowns), colunas (options of "Ordenar por"), cabecalhos (column headings
+    with their sort link) and ligacao (builds a link to the same list with something changed). %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Ocorrências do condomínio</h1>
+<p class="subtitulo"><%= condominio %></p>
+
+<%# Search and filters, like the administrator's list but without the buttons that create or change data %>
+<div class="barra filtros">
+    <form method="get" action="/meu-condominio/ocorrencias" class="pesquisa">
+        <div class="campo">
+            <label for="q">Pesquisar por título</label>
+            <input type="search" id="q" name="q" value="<%= q %>">
+        </div>
+
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos os estados</option>
+                <% estados.forEach(e => { %>
+                    <option value="<%= e %>" <%= e === estado ? 'selected' : '' %>><%= e %></option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade">
+                <option value="">Todas as prioridades</option>
+                <% prioridades.forEach(pr => { %>
+                    <option value="<%= pr %>" <%= pr === prioridade ? 'selected' : '' %>><%= pr %></option>
+                <% }) %>
+            </select>
+        </div>
+
+        <%# Sorting fields for small screens (partials/ordenacao.ejs) %>
+        <%- include('../partials/ordenacao') %>
+
+        <button type="submit">Pesquisar</button>
+        <a href="/meu-condominio/ocorrencias" class="btn secundario">Limpar</a>
+    </form>
+    <span><%= total %> ocorrência(s) encontrada(s)</span>
+</div>
+
+<% if (total === 0) { %>
+    <div class="vazio">
+        <% if (q || estado || prioridade) { %>
+            <h2>Nenhuma ocorrência corresponde à pesquisa</h2>
+            <p>Experimente outros filtros ou outro título, ou volte a ver a lista completa.</p>
+            <a href="/meu-condominio/ocorrencias" class="btn secundario">Limpar pesquisa</a>
+        <% } else { %>
+            <h2>O seu condomínio não tem ocorrências registadas</h2>
+            <p>Quando o administrador registar um problema no condomínio, vai aparecer aqui.</p>
+        <% } %>
+    </div>
+<% } else { %>
+    <div class="tabela-cartao">
+    <table class="tabela">
+        <caption class="so-leitor">Lista de ocorrências do condomínio</caption>
+        <thead>
+            <tr>
+                <%# Sortable headings, as in the administrator's list (aria-sort tells screen readers the current sorting) %>
+                <% cabecalhos.forEach(c => { %>
+                    <th scope="col" aria-sort="<%= c.aria %>"><a href="<%= c.href %>" class="ordenar"><%= c.texto %> <span class="seta" aria-hidden="true"><%= c.seta %></span></a></th>
+                <% }) %>
+            </tr>
+        </thead>
+        <tbody>
+        <% ocorrencias.forEach(ocorrencia => { %>
+            <tr>
+                <%# "minha": the resident reported this one. The div keeps the title and the note together on small screens. %>
+                <td data-label="Título"><div><a href="/meu-condominio/ocorrencias/<%= ocorrencia.id_ocorrencia %>"><%= ocorrencia.titulo %></a><% if (ocorrencia.minha) { %><span class="sublinha">Reportada por si</span><% } %></div></td>
+                <td data-label="Prioridade"><span class="etiqueta" data-valor="<%= ocorrencia.prioridade %>"><%= ocorrencia.prioridade %></span></td>
+                <td data-label="Estado"><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></td>
+                <td data-label="Data de registo" class="data"><div><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %> <%- include('../partials/idade', { o: ocorrencia }) %></div></td>
+            </tr>
+        <% }) %>
+        </tbody>
+    </table>
+    </div>
+
+    <%# Pages (partials/paginacao.ejs): only shown when there is more than one %>
+    <%- include('../partials/paginacao') %>
+<% } %>
+
+<%- include('../partials/rodape') %>

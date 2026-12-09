@@ -53,8 +53,9 @@
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
                                 <a href="/logout">Sair</a>
                             <% } else if (utilizador.papel === 'condomino') { %>
-                                <%# Resident: dashboard and own account (the occurrences of the condominium come in the next steps) %>
+                                <%# Resident: dashboard, the occurrences of their condominium and own account %>
                                 <a href="/"<%- ativo('/') %>>Painel</a>
+                                <a href="/meu-condominio/ocorrencias"<%- ativo('/meu-condominio/ocorrencias') %>>Ocorrências</a>
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
                                 <a href="/logout">Sair</a>
                             <% } else { %>

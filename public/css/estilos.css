@@ -663,6 +663,12 @@ button.perigo:hover,
     min-width: 220px;
 }
 
+/* Line under a page title, for example the name of the condominium */
+.subtitulo {
+    margin: -0.5rem 0 1rem;
+    color: var(--texto-suave);
+}
+
 /* Sorting: the column heading is a link. It looks like the heading (same color), with the arrow after the text. */
 .tabela th a.ordenar {
     color: inherit;
