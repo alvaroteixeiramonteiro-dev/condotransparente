@@ -69,6 +69,7 @@ app.use('/', require('./routes/painel')); // Home page: landing page or dashboar
 app.use('/', require('./routes/auth')); // Registration, login and logout (routes/auth.js)
 app.use('/condominios', require('./routes/condominios')); // Condominiums list and CRUD (routes/condominios.js)
 app.use('/ocorrencias', require('./routes/ocorrencias')); // Occurrences (routes/ocorrencias.js)
+app.use('/condominos', require('./routes/moradores')); // Residents: created and managed by the condominium administrator (routes/moradores.js)
 app.use('/conta', require('./routes/conta')); // Account management routes (routes/conta.js)
 app.use('/eventos', require('./routes/eventos')); // Agenda: own events (routes/eventos.js)
 app.use('/admin', require('./routes/admin')); // Software administrator: user management (routes/admin.js)

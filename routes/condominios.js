@@ -39,15 +39,18 @@ function validarCondominio(condominio) {
     return erros;
 }
 
-// GET /condominios - list, with the number of occurrences of each condominium
+// GET /condominios - list, with the number of occurrences and of residents of each condominium
 router.get('/', async (req, res) => {
-    // LEFT JOIN keeps condominiums that have no occurrences yet (they show 0).
+    // LEFT JOIN keeps condominiums that have no occurrences or residents yet (they show 0). COUNT(DISTINCT ...)
+    // counts each occurrence and each resident once, even though the two joins multiply the rows.
     // WHERE limits the result to the current user's condominiums (isolation per administrator).
     // The ? is replaced by the value in the array, so the query is parameterized (no SQL injection).
     const [condominios] = await db.query(
-        `SELECT c.id_condominio, c.nome, c.morada, COUNT(o.id_ocorrencia) AS total_ocorrencias
+        `SELECT c.id_condominio, c.nome, c.morada, COUNT(DISTINCT o.id_ocorrencia) AS total_ocorrencias,
+                COUNT(DISTINCT m.id_utilizador) AS total_moradores
          FROM condominios c
          LEFT JOIN ocorrencias o ON o.id_condominio = c.id_condominio
+         LEFT JOIN moradores m ON m.id_condominio = c.id_condominio
          WHERE c.id_utilizador = ?
          GROUP BY c.id_condominio, c.nome, c.morada
          ORDER BY c.nome`,

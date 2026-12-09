@@ -1,0 +1,87 @@
+<%# List of the residents (condóminos) of the logged-in administrator's condominiums. Rendered by GET /condominos. %>
+<%# Variables from routes/moradores.js: titulo (page title), moradores (array of rows: id_utilizador, nome, email, criado_em,
+    fracao, condominio), condominios (the administrator's condominiums: id_condominio, nome) and condominio (the chosen
+    filter, '' = all). "utilizador" (header) is the logged-in administrator. %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Condóminos</h1>
+
+<%# Bar with the "new" button, the filter by condominium (only useful with two or more) and the total %>
+<div class="barra filtros">
+    <a href="/condominos/novo<%= condominio ? '?condominio=' + condominio : '' %>" class="btn">+ Novo condómino</a>
+
+    <% if (condominios.length > 1) { %>
+        <form method="get" action="/condominos" class="pesquisa">
+            <div class="campo">
+                <label for="condominio">Condomínio</label>
+                <select id="condominio" name="condominio">
+                    <option value="">Todos os condomínios</option>
+                    <% condominios.forEach(c => { %>
+                        <option value="<%= c.id_condominio %>" <%= String(c.id_condominio) === condominio ? 'selected' : '' %>><%= c.nome %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <button type="submit">Filtrar</button>
+            <a href="/condominos" class="btn secundario">Limpar</a>
+        </form>
+    <% } %>
+    <span><%= moradores.length %> condómino(s) registado(s)</span>
+</div>
+
+<%# No residents: explain what to do next instead of showing an empty table %>
+<% if (moradores.length === 0) { %>
+    <div class="vazio">
+        <% if (condominios.length === 0) { %>
+            <h2>Ainda não tem condomínios</h2>
+            <p>Um condómino pertence a um condomínio. Comece por registar o primeiro condomínio.</p>
+            <a href="/condominios/novo" class="btn">+ Novo condomínio</a>
+        <% } else if (condominio) { %>
+            <h2>Este condomínio ainda não tem condóminos</h2>
+            <p>Crie a conta de um condómino para ele poder acompanhar as ocorrências e reportar problemas.</p>
+            <a href="/condominos/novo?condominio=<%= condominio %>" class="btn">+ Novo condómino</a>
+        <% } else { %>
+            <h2>Ainda não registou nenhum condómino</h2>
+            <p>Crie a conta de um condómino para ele poder acompanhar as ocorrências do condomínio e reportar problemas.</p>
+            <a href="/condominos/novo" class="btn">+ Novo condómino</a>
+        <% } %>
+    </div>
+<% } else { %>
+<div class="tabela-cartao">
+<table class="tabela">
+    <caption class="so-leitor">Lista de condóminos</caption>
+    <thead>
+        <tr>
+            <th scope="col">Condómino</th>
+            <th scope="col">Condomínio</th>
+            <th scope="col">Fração</th>
+            <th scope="col">Criado em</th>
+            <th scope="col"><span class="so-leitor">Ações</span></th> <%# This column holds the action buttons; the heading is read by screen readers only %>
+        </tr>
+    </thead>
+    <tbody>
+    <% moradores.forEach(m => { %>
+        <tr>
+            <%# Name and email share one cell (the email in small grey text below), as in the users list %>
+            <td data-label="Condómino"><div><%= m.nome %><span class="sublinha"><%= m.email %></span></div></td>
+            <td data-label="Condomínio"><%= m.condominio %></td>
+            <td data-label="Fração"><%= m.fracao %></td>
+            <td data-label="Criado em" class="data"><%= m.criado_em.toLocaleDateString('pt-PT') %></td>
+            <td>
+                <div class="acoes">
+                    <a href="/condominos/<%= m.id_utilizador %>/editar" class="btn secundario pequeno">Editar</a>
+                    <%# Delete is a POST form (not a link), because it changes data. data-confirmar: a dialog box asks first. %>
+                    <form method="post" action="/condominos/<%= m.id_utilizador %>/apagar"
+                        data-confirmar="Apagar a conta do condómino «<%= m.nome %>»? As ocorrências que reportou ficam, sem o nome dele."
+                        data-confirmar-titulo="Apagar condómino">
+                        <button type="submit" class="perigo pequeno">Apagar</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    <% }) %>
+    </tbody>
+</table>
+</div>
+<% } %>
+
+<%- include('../partials/rodape') %>

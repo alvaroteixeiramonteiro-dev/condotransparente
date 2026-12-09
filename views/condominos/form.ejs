@@ -1,0 +1,59 @@
+<%# Form to create or edit a resident. Rendered by GET/POST /condominos/novo and by GET/POST /condominos/:id/editar. %>
+<%# Variables from routes/moradores.js: titulo (page title), acao (where the form is sent), editar (true when editing),
+    condominios (the administrator's condominiums, for the dropdown), morador (nome, email, id_condominio, fracao of the form)
+    and erros (array). The form data is NOT called "utilizador": that name is the logged-in user, used by the header. %>
+<%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Condóminos', href: '/condominos' }, { texto: titulo } ] }) %>
+<h1><%= titulo %></h1>
+
+<%# Server-side validation errors (empty list = nothing shown) %>
+<%- include('../partials/erros') %>
+
+<%# id: used by validacao.js. novalidate: our own messages replace the browser's. %>
+<form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" name="nome" maxlength="100" required data-minimo="3" autocomplete="off" value="<%= morador.nome %>">
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" maxlength="150" required autocomplete="off" value="<%= morador.email %>">
+
+    <%# Each option sends the id of the condominium and shows its name. The server checks that it is one of the
+        administrator's own. "selected" keeps the previous choice after an error (and the one of the ?condominio= link). %>
+    <label for="id_condominio">Condomínio</label>
+    <select id="id_condominio" name="id_condominio">
+        <% condominios.forEach(c => { %>
+            <option value="<%= c.id_condominio %>" <%= String(c.id_condominio) === String(morador.id_condominio) ? 'selected' : '' %>><%= c.nome %></option>
+        <% }) %>
+    </select>
+
+    <%# maxlength matches the column size (30). The unit is free text. %>
+    <label for="fracao">Fração</label>
+    <input type="text" id="fracao" name="fracao" maxlength="30" required autocomplete="off" aria-describedby="ajuda-fracao" value="<%= morador.fracao %>">
+    <p class="ajuda" id="ajuda-fracao">Por exemplo: 3.º Esq., R/C ou Loja 2.</p>
+
+    <%# The password is never sent back to the page, so there is no value attribute here.
+        Creating: required. Editing: optional, empty keeps the current password. %>
+    <% if (editar) { %>
+        <label for="password">Nova password</label>
+        <input type="password" id="password" name="password" data-minimo="8" autocomplete="new-password" aria-describedby="ajuda-password">
+        <p class="ajuda" id="ajuda-password">Deixe em branco para manter a password atual. Mínimo 8 caracteres. Comunique a nova password ao condómino.</p>
+    <% } else { %>
+        <label for="password">Password inicial</label>
+        <input type="password" id="password" name="password" required data-minimo="8" autocomplete="new-password" aria-describedby="ajuda-password">
+        <p class="ajuda" id="ajuda-password">Mínimo 8 caracteres. Comunique-a ao condómino, juntamente com o email.</p>
+
+        <%# GDPR: the resident is not filling in this form, so the administrator confirms it for them.
+            data-erro is the message that validacao.js shows when the box is not ticked. %>
+        <label class="check" for="consentimento">
+            <input type="checkbox" id="consentimento" name="consentimento" required
+                data-erro="Tem de confirmar que o condómino foi informado da política de privacidade.">
+            <span>Confirmo que o condómino foi informado da <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span>
+        </label>
+    <% } %>
+
+    <div class="acoes">
+        <button type="submit"><%= editar ? 'Guardar alterações' : 'Criar condómino' %></button>
+        <a href="/condominos" class="btn secundario">Cancelar</a>
+    </div>
+</form>
+<%- include('../partials/rodape') %>

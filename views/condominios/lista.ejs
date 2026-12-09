@@ -1,5 +1,5 @@
 <%# List of the logged-in user's condominiums. Rendered by GET /condominios. %>
-<%# Variables from routes/condominios.js: titulo (page title) and condominios (array of rows). %>
+<%# Variables from routes/condominios.js: titulo (page title) and condominios (array of rows, with total_ocorrencias and total_moradores). %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Condomínios</h1>
@@ -28,6 +28,7 @@
             <th scope="col">Nome</th>
             <th scope="col">Morada</th>
             <th scope="col" class="numero">Ocorrências</th>
+            <th scope="col" class="numero">Condóminos</th>
             <th scope="col"><span class="so-leitor">Ações</span></th> <%# This column holds the action buttons; the heading is read by screen readers only %>
         </tr>
     </thead>
@@ -39,6 +40,8 @@
             <td data-label="Nome"><%= condominio.nome %></td>
             <td data-label="Morada"><%= condominio.morada %></td>
             <td data-label="Ocorrências" class="numero"><%= condominio.total_ocorrencias %></td>
+            <%# The number links to the residents of THIS condominium (the so-leitor text tells screen readers what it is) %>
+            <td data-label="Condóminos" class="numero"><a href="/condominos?condominio=<%= condominio.id_condominio %>"><%= condominio.total_moradores %><span class="so-leitor"> condóminos de <%= condominio.nome %></span></a></td>
             <%# Actions column: the id in the address tells the server which condominium to change.
                 The server also checks that it belongs to the logged-in user. %>
             <td>
