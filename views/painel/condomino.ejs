@@ -1,6 +1,9 @@
 <%# Dashboard of a resident (condómino). Rendered by GET / when the logged-in user has the role "condomino". %>
 <%# Variables from routes/painel.js: titulo (page title), morador (condominio, morada, fracao), or undefined when
-    the account is not linked to a condominium, and proximos (the next events visible to residents, up to 5). "utilizador" (header) is the logged-in user. %>
+    the account is not linked to a condominium, proximos (the next events visible to residents, up to 5), reportadas
+    (how many occurrences THIS resident reported: total, pendentes, em_curso, resolvidas), recentes (their latest five:
+    id_ocorrencia, titulo, prioridade, estado, data_registo, idade, parada) and abertasCondominio (open occurrences of
+    the condominium). "utilizador" (header) is the logged-in user. %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Painel</h1>
@@ -22,6 +25,75 @@
             <a href="/meu-condominio/ocorrencias" class="btn">Ver as ocorrências do condomínio</a>
             <a href="/meu-condominio/ocorrencias/nova" class="btn secundario">Reportar ocorrência</a>
         </div>
+    </section>
+
+    <%# Summary of what THIS resident reported. The cards link to the list filtered by "Só as minhas" and by status. %>
+    <section aria-labelledby="as-minhas">
+        <h2 id="as-minhas">As minhas ocorrências</h2>
+        <% if (reportadas.total === 0) { %>
+            <div class="vazio">
+                <p>Ainda não reportou nenhuma ocorrência. Se encontrou um problema no condomínio, avise o administrador.</p>
+                <a href="/meu-condominio/ocorrencias/nova" class="btn">+ Reportar ocorrência</a>
+            </div>
+        <% } else { %>
+            <ul class="indicadores">
+                <li>
+                    <a href="/meu-condominio/ocorrencias?minhas=1&estado=Pendente" class="indicador">
+                        <span class="indicador-rotulo">Pendentes</span>
+                        <span class="indicador-valor"><%= reportadas.pendentes %></span>
+                        <span class="indicador-nota">ainda não iniciadas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/meu-condominio/ocorrencias?minhas=1&estado=Em%20curso" class="indicador">
+                        <span class="indicador-rotulo">Em curso</span>
+                        <span class="indicador-valor"><%= reportadas.em_curso %></span>
+                        <span class="indicador-nota">a ser tratadas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/meu-condominio/ocorrencias?minhas=1&estado=Resolvida" class="indicador">
+                        <span class="indicador-rotulo">Resolvidas</span>
+                        <span class="indicador-valor"><%= reportadas.resolvidas %></span>
+                        <span class="indicador-nota">concluídas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/meu-condominio/ocorrencias" class="indicador">
+                        <span class="indicador-rotulo">No condomínio</span>
+                        <span class="indicador-valor"><%= abertasCondominio %></span>
+                        <span class="indicador-nota">em aberto</span>
+                    </a>
+                </li>
+            </ul>
+
+            <h3>Últimas reportadas por si</h3>
+            <div class="tabela-cartao">
+            <table class="tabela">
+                <caption class="so-leitor">As suas últimas ocorrências reportadas, da mais recente para a mais antiga</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Título</th>
+                        <th scope="col">Prioridade</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Data de registo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <% recentes.forEach(o => { %>
+                    <tr>
+                        <td data-label="Título"><a href="/meu-condominio/ocorrencias/<%= o.id_ocorrencia %>"><%= o.titulo %></a></td>
+                        <td data-label="Prioridade"><span class="etiqueta" data-valor="<%= o.prioridade %>"><%= o.prioridade %></span></td>
+                        <td data-label="Estado"><span class="etiqueta" data-valor="<%= o.estado %>"><%= o.estado %></span></td>
+                        <td data-label="Data de registo" class="data"><div><%= o.data_registo.toLocaleDateString('pt-PT') %> <%- include('../partials/idade', { o }) %></div></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+            </div>
+            <p class="ajuda">Pendente: o administrador ainda não começou. Em curso: está a ser tratada. Resolvida: o problema ficou concluído.</p>
+            <p class="ver-mais"><a href="/meu-condominio/ocorrencias?minhas=1">Ver todas as minhas ocorrências</a></p>
+        <% } %>
     </section>
 
     <%# The next events the administrator made visible to the residents (read-only) %>

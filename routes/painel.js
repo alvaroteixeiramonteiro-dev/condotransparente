@@ -156,7 +156,8 @@ async function dadosSoftware() {
     return { titulo: 'Painel', totais, sem_condominios, recentes };
 }
 
-// Data for a resident (condómino): the condominium and the unit they belong to.
+// Data for a resident (condómino): the condominium and the unit they belong to, a summary of the occurrences THEY
+// reported (how many per status and the latest five) and the next events visible to them.
 // The condominium comes from the database (the moradores table), never from the request, and the
 // query filters by the id of the logged-in user, so nobody sees another resident's data.
 // "morador" is undefined when the account is not linked to a condominium yet.
@@ -170,8 +171,38 @@ async function dadosCondomino(idUtilizador) {
     );
     // The next events the administrator made visible to this condominium (up to 5); none without a condominium
     const morador = linhas[0];
-    const proximos = morador ? await eventosVisiveis(morador.id_condominio, { limite: 5 }) : [];
-    return { titulo: 'Painel', morador, proximos };
+    if (!morador) {
+        return { titulo: 'Painel', morador, proximos: [], reportadas: null, recentes: [], abertasCondominio: 0 };
+    }
+    const proximos = await eventosVisiveis(morador.id_condominio, { limite: 5 });
+
+    // The occurrences this resident reported, counted by status. Both conditions are always there: the reporter is the
+    // logged-in user and the condominium is the resident's own (both come from the session and the database).
+    const [[reportadas]] = await db.query(
+        `SELECT COUNT(*) AS total,
+                COUNT(CASE WHEN estado = 'Pendente' THEN 1 END) AS pendentes,
+                COUNT(CASE WHEN estado = 'Em curso' THEN 1 END) AS em_curso,
+                COUNT(CASE WHEN estado = 'Resolvida' THEN 1 END) AS resolvidas
+         FROM ocorrencias
+         WHERE reportada_por = ? AND id_condominio = ?`,
+        [idUtilizador, morador.id_condominio]
+    );
+    // The latest five of them, newest first (the id breaks ties between the same second)
+    const [recentes] = await db.query(
+        `SELECT id_ocorrencia, titulo, prioridade, estado, data_registo, DATEDIFF(CURDATE(), data_registo) AS dias
+         FROM ocorrencias
+         WHERE reportada_por = ? AND id_condominio = ?
+         ORDER BY data_registo DESC, id_ocorrencia DESC
+         LIMIT 5`,
+        [idUtilizador, morador.id_condominio]
+    );
+    acrescentarIdade(recentes); // adds the age ("há 5 dias") and the stalled flag to each row
+    // How many occurrences of the condominium are still open (a resident may see all of them, but not who reported them)
+    const [[{ abertas }]] = await db.query(
+        `SELECT COUNT(*) AS abertas FROM ocorrencias WHERE id_condominio = ? AND estado <> 'Resolvida'`,
+        [morador.id_condominio]
+    );
+    return { titulo: 'Painel', morador, proximos, reportadas, recentes, abertasCondominio: abertas };
 }
 
 // Numbers for a condominium administrator. Every query filters by the id of the logged-in user

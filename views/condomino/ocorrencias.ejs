@@ -1,6 +1,7 @@
 <%# The occurrences of the resident's condominium (read-only). Rendered by GET /meu-condominio/ocorrencias. %>
 <%# Variables from routes/condomino.js: titulo (page title), condominio (name of the resident's condominium), ocorrencias (the rows
-    of THIS page), total (rows found), pagina and totalPaginas, q / estado / prioridade (chosen filters), ordem and sentido (chosen
+    of THIS page), total (rows found), pagina and totalPaginas, q / estado / prioridade / minhas (chosen filters; minhas = only
+    the ones this resident reported), ordem and sentido (chosen
     sorting), estados and prioridades (options of the dropdowns), colunas (options of "Ordenar por"), cabecalhos (column headings
     with their sort link) and ligacao (builds a link to the same list with something changed). %>
 <%- include('../partials/cabecalho') %>
@@ -37,6 +38,15 @@
             </select>
         </div>
 
+        <%# All the occurrences of the condominium, or only the ones this resident reported (the dashboard links here) %>
+        <div class="campo">
+            <label for="minhas">Mostrar</label>
+            <select id="minhas" name="minhas">
+                <option value="">Todas as ocorrências</option>
+                <option value="1" <%= minhas ? 'selected' : '' %>>Só as minhas</option>
+            </select>
+        </div>
+
         <%# Sorting fields for small screens (partials/ordenacao.ejs) %>
         <%- include('../partials/ordenacao') %>
 
@@ -48,7 +58,7 @@
 
 <% if (total === 0) { %>
     <div class="vazio">
-        <% if (q || estado || prioridade) { %>
+        <% if (q || estado || prioridade || minhas) { %>
             <h2>Nenhuma ocorrência corresponde à pesquisa</h2>
             <p>Experimente outros filtros ou outro título, ou volte a ver a lista completa.</p>
             <a href="/meu-condominio/ocorrencias" class="btn secundario">Limpar pesquisa</a>

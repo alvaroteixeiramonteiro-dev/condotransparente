@@ -82,6 +82,8 @@ router.get('/ocorrencias', async (req, res) => {
     if (!casa) return;
 
     const p = lerParametros(req.query, CHAVES);
+    // "Só as minhas" (?minhas=1): only the occurrences this resident reported. Anything but "1" means all of them.
+    const minhas = req.query.minhas === '1';
 
     // The first condition (always present) limits the list to the resident's own condominium;
     // everything the user types goes ONLY into "valores", never into the SQL text.
@@ -98,6 +100,10 @@ router.get('/ocorrencias', async (req, res) => {
     if (p.prioridade !== '') {
         condicoes.push('o.prioridade = ?');
         valores.push(p.prioridade);
+    }
+    if (minhas) {
+        condicoes.push('o.reportada_por = ?');
+        valores.push(idUtilizador); // always the logged-in resident, never a value from the address
     }
     const onde = condicoes.join(' AND ');
 
@@ -126,7 +132,8 @@ router.get('/ocorrencias', async (req, res) => {
 
     // Link to the same list with some parameters changed (sorting and pages keep the search and the filters)
     const ligacao = mudancas => {
-        const consulta = construirConsulta(p, mudancas);
+        // construirConsulta does not know "minhas" (only this list has it), so it is added here to keep it in every link
+        const consulta = [construirConsulta(p, mudancas), minhas ? 'minhas=1' : ''].filter(Boolean).join('&');
         return '/meu-condominio/ocorrencias' + (consulta ? '?' + consulta : '');
     };
     const { cabecalhos, colunas } = cabecalhosOrdenacao(p, ligacao, CHAVES);
@@ -135,7 +142,7 @@ router.get('/ocorrencias', async (req, res) => {
         titulo: 'Ocorrências do condomínio',
         condominio: casa.nome,
         ocorrencias, total, totalPaginas,
-        q: p.q, estado: p.estado, prioridade: p.prioridade, ordem: p.ordem, sentido: p.sentido, pagina: p.pagina,
+        q: p.q, estado: p.estado, prioridade: p.prioridade, minhas, ordem: p.ordem, sentido: p.sentido, pagina: p.pagina,
         estados: ESTADOS, prioridades: PRIORIDADES, colunas, cabecalhos, ligacao,
     });
 });
