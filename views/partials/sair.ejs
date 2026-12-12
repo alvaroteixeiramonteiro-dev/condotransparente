@@ -1,0 +1,6 @@
+<%# "Sair" (log out). It is a button in a POST form, not a link: leaving the session changes data, and a link could be
+    triggered from another site (for example in an image). campoCsrf() adds the hidden security field. %>
+<form method="post" action="/logout" class="form-sair">
+    <%- campoCsrf() %>
+    <button type="submit" class="sair">Sair</button>
+</form>

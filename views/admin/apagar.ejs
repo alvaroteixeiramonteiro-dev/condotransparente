@@ -28,6 +28,7 @@
 
     <%# The password of the administrator is asked to confirm. id: used by validacao.js. %>
     <form action="/admin/utilizadores/<%= alvo.id_utilizador %>/apagar" method="post" id="form-principal" class="formulario" novalidate>
+        <%- campoCsrf() %>
         <label for="password">A sua password (para confirmar)</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
 

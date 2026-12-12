@@ -13,7 +13,7 @@ const bcrypt = require('bcryptjs'); // Password hashing (bcrypt algorithm, pure 
 
 // GET /conta - account page: the personal data stored and how many records the user has.
 // There is no id in the address: the user always comes from the session.
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     // 1. The user's own data (right of access)
     const [linhas] = await db.query(
         `SELECT nome, email, papel, consentimento_em, criado_em FROM utilizadores WHERE id_utilizador = ?`,
@@ -22,8 +22,12 @@ router.get('/', async (req, res) => {
 
     // No row: the account no longer exists, so the session is no longer valid
     if (linhas.length === 0) {
-        req.session.msg = { tipo: 'erro', texto: 'A conta já não existe.' };
-        return res.redirect('/logout');
+        // (logging out is a POST now, so the session is thrown away here and the user goes to the login page)
+        return req.session.regenerate((err) => {
+            if (err) return next(err);
+            req.session.msg = { tipo: 'erro', texto: 'A conta já não existe.' };
+            res.redirect('/login');
+        });
     }
 
     // 2. How many condominiums and occurrences the user has (only a condominium administrator owns any).
@@ -58,8 +62,12 @@ router.post('/apagar', async (req, res, next) => {
 
     // No row: the account no longer exists
     if (linhas.length === 0) {
-        req.session.msg = { tipo: 'erro', texto: 'A conta já não existe.' };
-        return res.redirect('/logout');
+        // (logging out is a POST now, so the session is thrown away here and the user goes to the login page)
+        return req.session.regenerate((err) => {
+            if (err) return next(err);
+            req.session.msg = { tipo: 'erro', texto: 'A conta já não existe.' };
+            res.redirect('/login');
+        });
     }
 
     // 2. Compare the typed password with the hash. With await there is no callback, and the

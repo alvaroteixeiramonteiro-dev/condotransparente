@@ -15,6 +15,7 @@
 <%# The condominium, the state and the priority are NOT in the form: the server decides them (routes/condomino.js).
     id: used by validacao.js. novalidate: our own messages replace the browser's. %>
 <form method="post" action="/meu-condominio/ocorrencias/nova" id="form-principal" class="formulario" novalidate>
+    <%- campoCsrf() %>
     <%# maxlength matches the server limit (150); data-minimo is read by validacao.js %>
     <label for="titulo">Título</label>
     <input type="text" id="titulo" name="titulo" maxlength="150" required data-minimo="3" value="<%= ocorrencia.titulo %>">

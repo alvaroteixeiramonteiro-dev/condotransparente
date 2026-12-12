@@ -47,6 +47,7 @@
     <form action="/conta/apagar" method="post" class="formulario"
           data-confirmar="Apagar a conta e todos os dados? Isto não se pode desfazer."
           data-confirmar-titulo="Apagar a conta" data-confirmar-botao="Apagar a conta">
+        <%- campoCsrf() %>
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
 

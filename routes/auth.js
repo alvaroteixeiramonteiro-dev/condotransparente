@@ -107,8 +107,10 @@ router.post('/login', async (req, res, next) => {
  
 // ---------- Logout ----------
  
+// POST, not GET: leaving the session changes data, and a GET could be triggered from another site (CSRF).
+// The "Sair" button of the menu is a form (views/partials/sair.ejs) with the security token.
 // Throw away the old session and start an empty one, which only carries the message
-router.get('/logout', (req, res, next) => {
+router.post('/logout', (req, res, next) => {
     req.session.regenerate((err) => {
         if (err) return next(err);
         req.session.msg = { tipo: 'sucesso', texto: 'Sessão terminada.' };

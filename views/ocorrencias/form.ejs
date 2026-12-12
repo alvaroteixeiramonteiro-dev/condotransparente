@@ -10,6 +10,7 @@
 <%# method="post": the data goes in the request body. action: the route that receives it.
     id: used by validacao.js. novalidate: our own messages replace the browser's. %>
 <form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+    <%- campoCsrf() %>
 
     <%# Dropdown of condominiums. Each option sends the id (req.body.id_condominio) and shows the name.
         "selected" keeps the previous choice after an error. %>

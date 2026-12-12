@@ -116,6 +116,7 @@
                         the button is for. %>
                     <% if (ocorrencia.proximo) { %>
                         <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/estado">
+                            <%- campoCsrf() %>
                             <input type="hidden" name="estado" value="<%= ocorrencia.proximo.estado %>">
                             <input type="hidden" name="voltar" value="lista">
                             <input type="hidden" name="retorno" value="<%= consulta %>">

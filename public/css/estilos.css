@@ -266,6 +266,37 @@ a:hover {
     background: var(--superficie-suave);
 }
 
+/* "Sair" is a button in a POST form (see views/partials/sair.ejs) but looks like the other links of the menu.
+   display: contents lets the button take part in the menu layout as if the form was not there. */
+.topo nav .form-sair {
+    display: contents;
+}
+
+.topo nav button.sair {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    margin: 0;
+    padding: 0 0.5rem;
+    background: none;
+    border: 0;
+    border-top: 3px solid transparent;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--texto-suave);
+    font: inherit;
+    font-weight: 600;
+    justify-content: flex-start; /* a button centers its text by default */
+    text-align: left;
+    cursor: pointer;
+}
+
+.topo nav button.sair:hover {
+    color: var(--texto);
+    background: var(--superficie-suave);
+}
+
 .topo nav a[aria-current="page"] {
     color: var(--cor-principal);
     border-bottom-color: var(--cor-principal);
@@ -1406,7 +1437,8 @@ a.indicador:hover {
         gap: 0;
     }
 
-    .topo nav a {
+    .topo nav a,
+    .topo nav button.sair {
         min-height: 2.75rem;
         padding: 0 0.6rem;
     }
@@ -1456,7 +1488,8 @@ a.indicador:hover {
         border-top: 1px solid var(--borda);
     }
 
-    .topo .menu-links a {
+    .topo .menu-links a,
+    .topo .menu-links button.sair {
         border-top: 0;
         border-bottom: 1px solid var(--borda);
     }

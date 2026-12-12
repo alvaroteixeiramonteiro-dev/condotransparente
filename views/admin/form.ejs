@@ -13,6 +13,7 @@
 <%# method="post": the data goes in the request body. action: the route that receives it.
     id: used by validacao.js. novalidate: our own messages replace the browser's. %>
 <form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+    <%- campoCsrf() %>
     <label for="nome">Nome</label>
     <input type="text" id="nome" name="nome" maxlength="100" required data-minimo="3" autocomplete="off" value="<%= dados.nome %>">
 

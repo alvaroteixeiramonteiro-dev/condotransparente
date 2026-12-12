@@ -51,14 +51,14 @@
                                 <a href="/"<%- ativo('/') %>>Painel</a>
                                 <a href="/admin/utilizadores"<%- ativo('/admin') %>>Utilizadores</a>
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
-                                <a href="/logout">Sair</a>
+                                <%- include('sair') %>
                             <% } else if (utilizador.papel === 'condomino') { %>
                                 <%# Resident: dashboard, the occurrences and events of their condominium and own account %>
                                 <a href="/"<%- ativo('/') %>>Painel</a>
                                 <a href="/meu-condominio/ocorrencias"<%- ativo('/meu-condominio/ocorrencias') %>>Ocorrências</a>
                                 <a href="/meu-condominio/eventos"<%- ativo('/meu-condominio/eventos') %>>Eventos</a>
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
-                                <a href="/logout">Sair</a>
+                                <%- include('sair') %>
                             <% } else { %>
                                 <a href="/"<%- ativo('/') %>>Painel</a>
                                 <a href="/condominios"<%- ativo('/condominios') %>>Condomínios</a>
@@ -66,7 +66,7 @@
                                 <a href="/ocorrencias"<%- ativo('/ocorrencias') %>>Ocorrências</a>
                                 <a href="/eventos"<%- ativo('/eventos') %>>Agenda</a>
                                 <a href="/conta"<%- ativo('/conta') %>>A minha conta</a>
-                                <a href="/logout">Sair</a>
+                                <%- include('sair') %>
                             <% } %>
                             <%- include('tema') %>
                         </div>

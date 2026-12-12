@@ -11,6 +11,7 @@
     action: the route that receives it (POST /registo in routes/auth.js).
     id: used by validacao.js (chapter 6). novalidate: our own messages replace the browser's. %>
 <form action="/registo" method="post" id="form-principal" class="formulario" novalidate>
+    <%- campoCsrf() %>
     <%# The name attribute becomes req.body.nome. The value keeps what was typed after an error. %>
     <label for="nome">Nome</label>
     <input type="text" id="nome" name="nome" maxlength="100" required data-minimo="3" autocomplete="name" value="<%= nome %>">

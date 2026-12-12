@@ -11,6 +11,7 @@
     action: the route that receives it (POST /condominios/novo).
     id: used by validacao.js (chapter 6). novalidate: our own messages replace the browser's. %>
 <form method="post" action="<%= acao %>" id="form-principal" class="formulario" novalidate>
+    <%- campoCsrf() %>
     <%# The name attribute becomes req.body.nome. The value keeps what was typed after an error.
         maxlength matches the column size (120); data-minimo is the minimum length read by validacao.js.
         The server (validarCondominio) enforces the same limits: this is only quick feedback. %>

@@ -37,6 +37,7 @@
             Only shown while the occurrence is not resolved. %>
         <% if (ocorrencia.proximo) { %>
             <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/estado">
+                <%- campoCsrf() %>
                 <input type="hidden" name="estado" value="<%= ocorrencia.proximo.estado %>">
                 <input type="hidden" name="voltar" value="detalhe">
                 <button type="submit" class="secundario"><%= ocorrencia.proximo.texto %></button>
@@ -46,6 +47,7 @@
         <%# Delete changes data, so it is a POST form (never a link), with a confirmation (dialog box, public/js/confirmar.js) %>
         <form method="post" action="/ocorrencias/<%= ocorrencia.id_ocorrencia %>/apagar" class="acao-fim"
             data-confirmar="Apagar a ocorrência «<%= ocorrencia.titulo %>»?" data-confirmar-titulo="Apagar ocorrência">
+            <%- campoCsrf() %>
             <button type="submit" class="perigo">Apagar</button>
         </form>
     </div>

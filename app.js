@@ -3,6 +3,7 @@ require('dotenv').config({ quiet: true });
 const express = require('express'); // Express framework for building web applications
 const session = require('express-session'); // Middleware for managing user sessions
 const db = require('./db'); // MySQL connection pool (used to check the logged-in user on each request)
+const protegerCsrf = require('./middleware/csrf'); // CSRF protection: every POST must carry the session's secret token
  
 const app = express(); // Create an instance of the Express application
 const PORTA = process.env.PORTA || 3000; // Server port, defaulting to 3000 if not set in .env
@@ -21,7 +22,9 @@ app.use(session({
     secret: process.env.SESSION_SECRET, // Signs the session ID cookie
     resave: false, // Do not save the session if it wasn't modified during the request
     saveUninitialized: false, // Do not create a session until something is stored in it
-    cookie: { httpOnly: true }, // Browser JavaScript cannot read the session cookie
+    // httpOnly: browser JavaScript cannot read the session cookie.
+    // sameSite 'lax': the browser does not send the cookie on POSTs that start from another site (extra CSRF layer).
+    cookie: { httpOnly: true, sameSite: 'lax' },
     // In production with HTTPS, also set secure: true
 }));
  
@@ -60,6 +63,11 @@ app.use((req, res, next) => {
     next(); // Proceed to the next middleware or route handler
 });
  
+// 3b. CSRF protection: refuses every POST that does not carry the secret token of the session (middleware/csrf.js).
+// It comes AFTER the data for the views (the refusal page uses the header) and BEFORE the routes. It also gives
+// the views the campoCsrf() helper, which writes the hidden field of each form.
+app.use(protegerCsrf);
+
 // 4. Routes
 app.get('/privacidade', (req, res) => {
     res.render('privacidade', { titulo: 'Política de privacidade' });

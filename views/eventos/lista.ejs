@@ -71,6 +71,7 @@
                             data-confirmar: a dialog box asks first (public/js/confirmar.js); Cancel stops the form from being sent. %>
                         <form method="post" action="/eventos/<%= ev.id_evento %>/apagar"
                             data-confirmar="Apagar o evento «<%= ev.titulo %>»?" data-confirmar-titulo="Apagar evento">
+                            <%- campoCsrf() %>
                             <button type="submit" class="perigo pequeno">Apagar</button>
                         </form>
                     </div>

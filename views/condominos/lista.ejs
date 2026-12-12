@@ -73,6 +73,7 @@
                     <form method="post" action="/condominos/<%= m.id_utilizador %>/apagar"
                         data-confirmar="Apagar a conta do condómino «<%= m.nome %>»? As ocorrências que reportou ficam, sem o nome dele."
                         data-confirmar-titulo="Apagar condómino">
+                        <%- campoCsrf() %>
                         <button type="submit" class="perigo pequeno">Apagar</button>
                     </form>
                 </div>

@@ -1,0 +1,12 @@
+<%# Shown when a form is refused by the CSRF protection (middleware/csrf.js): missing, wrong or expired token. %>
+<%- include('partials/cabecalho') %>
+
+<h1><%= titulo %></h1>
+
+<div class="vazio">
+    <p>Por segurança, este pedido não foi aceite. Isto acontece quando a página esteve aberta muito tempo, quando a sessão terminou ou quando o pedido veio de outro sítio.</p>
+    <p>Volte à página anterior, atualize-a e tente de novo.</p>
+    <a href="/" class="btn">Voltar à página inicial</a>
+</div>
+
+<%- include('partials/rodape') %>
