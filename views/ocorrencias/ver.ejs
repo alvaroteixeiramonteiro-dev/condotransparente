@@ -1,6 +1,6 @@
 <%# Detail page of one occurrence. Rendered by GET /ocorrencias/:id. %>
 <%# Variables from routes/ocorrencias.js: titulo (page title) and ocorrencia (one row: titulo, descricao, prioridade, estado,
-    data_registo, condominio and proximo = the one-click "Resolver" button, undefined when already resolved). %>
+    data_registo, condominio, reportada_por_nome / reportada_por_fracao (the resident who reported it, if any) and proximo = the one-click "Resolver" button, undefined when already resolved). %>
 <%- include('../partials/cabecalho') %>
 <%- include('../partials/migalhas', { itens: [ { texto: 'Ocorrências', href: '/ocorrencias' }, { texto: ocorrencia.titulo } ] }) %>
 
@@ -19,6 +19,11 @@
         <dd><span class="etiqueta" data-valor="<%= ocorrencia.estado %>"><%= ocorrencia.estado %></span></dd>
         <dt>Data de registo</dt>
         <dd><%= ocorrencia.data_registo.toLocaleDateString('pt-PT') %> · <%- include('../partials/idade', { o: ocorrencia }) %></dd>
+        <%# Only when a resident reported it (reportada_por_nome comes from routes/ocorrencias.js; empty otherwise) %>
+        <% if (ocorrencia.reportada_por_nome) { %>
+            <dt>Reportada por</dt>
+            <dd><%= ocorrencia.reportada_por_nome %><% if (ocorrencia.reportada_por_fracao) { %> (<%= ocorrencia.reportada_por_fracao %>)<% } %></dd>
+        <% } %>
         <dt>Descrição</dt>
         <%# No spaces inside the tags: pre-wrap would show them %>
         <dd class="descricao"><%= ocorrencia.descricao || '—' %></dd>

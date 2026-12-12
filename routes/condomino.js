@@ -1,5 +1,6 @@
-// Resident router (condómino): what a resident sees of THEIR OWN condominium. Served at /meu-condominio.
-// Everything here is read-only: there is no route that changes data (reporting an occurrence comes in a later step).
+// Resident router (condómino): what a resident sees of THEIR OWN condominium, and the one thing a resident can
+// create: a report (an occurrence with a title and a description). Served at /meu-condominio.
+// A resident can never change or delete an occurrence: only the administrator does that.
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
@@ -33,15 +34,39 @@ async function condominioDoMorador(idUtilizador) {
     return linhas[0];
 }
 
+// Looks up the resident's condominium and, when the account is not linked to one, answers the request itself
+// (message and redirect to the dashboard) and returns undefined. Every route starts with:
+//     const casa = await obterCasa(req, res);
+//     if (!casa) return;
+async function obterCasa(req, res) {
+    const casa = await condominioDoMorador(req.session.utilizador.id);
+    if (!casa) {
+        req.session.msg = { tipo: 'erro', texto: 'A sua conta ainda não está associada a um condomínio.' };
+        res.redirect('/');
+    }
+    return casa;
+}
+
+// Limits for a report. The title follows the column (varchar(150)) and the same minimum as the administrator's form;
+// the description is OPTIONAL (like in the administrator's form) but limited to the same maximum.
+const TITULO_MIN = 3;
+const TITULO_MAX = 150;
+const DESCRICAO_MAX = 2000;
+// Simple protection against floods: no more than this many reports per resident in the last hour
+const MAX_REPORTES_POR_HORA = 5;
+
+// Reads a text field of the form. A field sent twice (titulo=a&titulo=b) or as a list arrives as an array or an
+// object, not as a string, so anything that is not a string counts as empty.
+function lerTexto(valor) {
+    return typeof valor === 'string' ? valor.trim() : '';
+}
+
 // GET /meu-condominio/ocorrencias - the occurrences of the resident's condominium: search by title, filters (status,
 // priority), sorting by column and pages of 10, exactly like the administrator's list, but read-only.
 router.get('/ocorrencias', async (req, res) => {
     const idUtilizador = req.session.utilizador.id;
-    const casa = await condominioDoMorador(idUtilizador);
-    if (!casa) {
-        req.session.msg = { tipo: 'erro', texto: 'A sua conta ainda não está associada a um condomínio.' };
-        return res.redirect('/');
-    }
+    const casa = await obterCasa(req, res);
+    if (!casa) return;
 
     const p = lerParametros(req.query, CHAVES);
 
@@ -102,15 +127,82 @@ router.get('/ocorrencias', async (req, res) => {
     });
 });
 
+// GET /meu-condominio/ocorrencias/nova - the form to report an occurrence.
+// It must stay BEFORE the /:id route, otherwise Express would read "nova" as an id.
+router.get('/ocorrencias/nova', async (req, res) => {
+    const casa = await obterCasa(req, res);
+    if (!casa) return;
+
+    res.render('condomino/nova', {
+        titulo: 'Reportar ocorrência',
+        condominio: casa.nome,
+        ocorrencia: { titulo: '', descricao: '' },
+        erros: [],
+    });
+});
+
+// POST /meu-condominio/ocorrencias/nova - validates the report and creates the occurrence.
+// The resident only chooses the title and the description. EVERYTHING else is decided here, never read from the form:
+//   - the condominium comes from the database (moradores), so a report cannot go to another condominium;
+//   - the state is always 'Pendente' and the priority 'Média' (the administrator sets the real priority later);
+//   - reportada_por is the logged-in resident (from the session).
+// Fields sent by a modified form (id_condominio, prioridade, estado, reportada_por...) are simply ignored.
+router.post('/ocorrencias/nova', async (req, res) => {
+    const idUtilizador = req.session.utilizador.id;
+    const casa = await obterCasa(req, res);
+    if (!casa) return;
+
+    const ocorrencia = { titulo: lerTexto(req.body.titulo), descricao: lerTexto(req.body.descricao) };
+
+    // Validation (the browser script gives the same feedback earlier, but the server always checks)
+    const erros = [];
+    if (ocorrencia.titulo.length < TITULO_MIN || ocorrencia.titulo.length > TITULO_MAX) {
+        erros.push(`O título é obrigatório e deve ter entre ${TITULO_MIN} e ${TITULO_MAX} caracteres.`);
+    }
+    if (ocorrencia.descricao.length > DESCRICAO_MAX) {
+        erros.push(`A descrição não pode ter mais de ${DESCRICAO_MAX} caracteres.`);
+    }
+
+    // Flood protection: only checked when the data is valid (one query less for a typo)
+    if (erros.length === 0) {
+        const [[{ total }]] = await db.query(
+            `SELECT COUNT(*) AS total FROM ocorrencias
+             WHERE reportada_por = ? AND data_registo >= DATE_SUB(NOW(), INTERVAL 1 HOUR)`,
+            [idUtilizador]
+        );
+        if (total >= MAX_REPORTES_POR_HORA) {
+            // 429 = too many requests. The form is shown again with what was typed.
+            return res.status(429).render('condomino/nova', {
+                titulo: 'Reportar ocorrência',
+                condominio: casa.nome,
+                ocorrencia,
+                erros: [`Já reportou ${MAX_REPORTES_POR_HORA} ocorrências na última hora. Tente novamente mais tarde.`],
+            });
+        }
+    }
+
+    if (erros.length > 0) {
+        return res.render('condomino/nova', { titulo: 'Reportar ocorrência', condominio: casa.nome, ocorrencia, erros });
+    }
+
+    // Valid: the fixed values are written in the SQL itself, only the four ? come from the session and the form
+    await db.query(
+        `INSERT INTO ocorrencias (id_condominio, titulo, descricao, prioridade, estado, reportada_por)
+         VALUES (?, ?, ?, 'Média', 'Pendente', ?)`,
+        [casa.id_condominio, ocorrencia.titulo, ocorrencia.descricao, idUtilizador]
+    );
+
+    // Post/Redirect/Get: the new report is the first row of the list (sorted by date, newest first)
+    req.session.msg = { tipo: 'sucesso', texto: 'Ocorrência reportada. O administrador do condomínio vai analisá-la.' };
+    res.redirect('/meu-condominio/ocorrencias');
+});
+
 // GET /meu-condominio/ocorrencias/:id - one occurrence, only if it belongs to the resident's condominium.
 // A number that is not an occurrence, or that belongs to another condominium, gets the same answer.
 router.get('/ocorrencias/:id', async (req, res) => {
     const idUtilizador = req.session.utilizador.id;
-    const casa = await condominioDoMorador(idUtilizador);
-    if (!casa) {
-        req.session.msg = { tipo: 'erro', texto: 'A sua conta ainda não está associada a um condomínio.' };
-        return res.redirect('/');
-    }
+    const casa = await obterCasa(req, res);
+    if (!casa) return;
 
     // The id in the address must be a number (otherwise it cannot be an occurrence)
     const linhas = /^\d+$/.test(req.params.id)

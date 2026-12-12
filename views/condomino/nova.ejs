@@ -1,0 +1,32 @@
+<%# Form for a resident to report an occurrence. Rendered by GET /meu-condominio/ocorrencias/nova and by the POST when validation fails. %>
+<%# Variables from routes/condomino.js: titulo (page title), condominio (name of the resident's condominium), ocorrencia
+    (the typed titulo and descricao) and erros (array of messages). %>
+<%- include('../partials/cabecalho') %>
+<%- include('../partials/migalhas', { itens: [ { texto: 'Ocorrências', href: '/meu-condominio/ocorrencias' }, { texto: titulo } ] }) %>
+
+<h1><%= titulo %></h1>
+<p class="subtitulo"><%= condominio %></p>
+
+<%# Server-side validation errors (empty list = nothing shown) %>
+<%- include('../partials/erros') %>
+
+<p>Descreva o problema que encontrou. O administrador do condomínio recebe o seu aviso, define a prioridade e acompanha a resolução.</p>
+
+<%# The condominium, the state and the priority are NOT in the form: the server decides them (routes/condomino.js).
+    id: used by validacao.js. novalidate: our own messages replace the browser's. %>
+<form method="post" action="/meu-condominio/ocorrencias/nova" id="form-principal" class="formulario" novalidate>
+    <%# maxlength matches the server limit (150); data-minimo is read by validacao.js %>
+    <label for="titulo">Título</label>
+    <input type="text" id="titulo" name="titulo" maxlength="150" required data-minimo="3" value="<%= ocorrencia.titulo %>">
+
+    <%# Optional (no required, no data-minimo). Nothing between the tags, or spaces would be saved. %>
+    <label for="descricao">Descrição (opcional)</label>
+    <textarea id="descricao" name="descricao" rows="6" maxlength="2000"><%= ocorrencia.descricao %></textarea>
+
+    <div class="acoes">
+        <button type="submit">Reportar</button>
+        <a href="/meu-condominio/ocorrencias" class="btn secundario">Cancelar</a>
+    </div>
+</form>
+
+<%- include('../partials/rodape') %>

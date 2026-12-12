@@ -239,11 +239,16 @@ router.get('/:id', async (req, res) => {
     // An occurrence has no owner of its own: its owner is the owner of its condominium.
     // "AND c.id_utilizador = ?" stops an administrator from opening another one's occurrence
     // just by changing the number in the address.
+    // The two LEFT JOINs add the resident who reported it (name and unit); they stay empty (NULL) when the
+    // administrator registered it, or when the resident's account was deleted.
     const [linhas] = await db.query(
         `SELECT o.id_ocorrencia, o.titulo, o.descricao, o.prioridade, o.estado, o.data_registo,
-                c.nome AS condominio, DATEDIFF(CURDATE(), o.data_registo) AS dias
+                c.nome AS condominio, DATEDIFF(CURDATE(), o.data_registo) AS dias,
+                u.nome AS reportada_por_nome, m.fracao AS reportada_por_fracao
          FROM ocorrencias o
          JOIN condominios c ON c.id_condominio = o.id_condominio
+         LEFT JOIN utilizadores u ON u.id_utilizador = o.reportada_por
+         LEFT JOIN moradores m ON m.id_utilizador = u.id_utilizador
          WHERE o.id_ocorrencia = ? AND c.id_utilizador = ?`,
         [req.params.id, req.session.utilizador.id]
     );

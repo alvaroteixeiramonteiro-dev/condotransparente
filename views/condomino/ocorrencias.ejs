@@ -8,8 +8,9 @@
 <h1>Ocorrências do condomínio</h1>
 <p class="subtitulo"><%= condominio %></p>
 
-<%# Search and filters, like the administrator's list but without the buttons that create or change data %>
+<%# Search and filters, like the administrator's list. The only button creates a report (a resident never changes an occurrence). %>
 <div class="barra filtros">
+    <a href="/meu-condominio/ocorrencias/nova" class="btn">+ Reportar ocorrência</a>
     <form method="get" action="/meu-condominio/ocorrencias" class="pesquisa">
         <div class="campo">
             <label for="q">Pesquisar por título</label>
@@ -53,7 +54,8 @@
             <a href="/meu-condominio/ocorrencias" class="btn secundario">Limpar pesquisa</a>
         <% } else { %>
             <h2>O seu condomínio não tem ocorrências registadas</h2>
-            <p>Quando o administrador registar um problema no condomínio, vai aparecer aqui.</p>
+            <p>Quando o administrador registar um problema no condomínio, vai aparecer aqui. Se encontrou um problema, pode reportá-lo.</p>
+            <a href="/meu-condominio/ocorrencias/nova" class="btn">+ Reportar ocorrência</a>
         <% } %>
     </div>
 <% } else { %>

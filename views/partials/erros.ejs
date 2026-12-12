@@ -9,4 +9,5 @@
         </ul>
     </div>
 <% } %>
-<ul id="erros-js" class="mensagem erro" role="alert" style="display: none;"></ul>
+<%# aria-live instead of role="alert": a list must keep its list role, and aria-live still makes screen readers announce the errors %>
+<ul id="erros-js" class="mensagem erro" aria-live="assertive" style="display: none;"></ul>
