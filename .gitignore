@@ -140,3 +140,6 @@ dist
 
 # Claude Code local settings
 .claude/
+
+# Relatório testes finais
+relatorio-testes-finais.txt
