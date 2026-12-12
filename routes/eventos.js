@@ -6,7 +6,9 @@ const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
 const exigirPapel = require('../middleware/papel'); // Role-based access control
 
+const idNumerico = require('../middleware/idNumerico'); // Refuses an ":id" that is not a number
 const router = express.Router();
+router.param('id', idNumerico); // runs for every route that has :id
 
 // Every route in this file requires a logged-in condominium administrator
 router.use(exigirLogin);

@@ -13,7 +13,9 @@ const {
     lerParametros, construirConsulta, cabecalhosOrdenacao,
 } = require('../utils/listagem'); // The same list helpers the administrator's list uses
 
+const idNumerico = require('../middleware/idNumerico'); // Refuses an ":id" that is not a number
 const router = express.Router();
+router.param('id', idNumerico.para('/meu-condominio/ocorrencias', 'Essa ocorrência não existe.')); // runs for every route that has :id
 
 // Every route in this file requires a logged-in resident. Administrators get a 403 page.
 router.use(exigirLogin);

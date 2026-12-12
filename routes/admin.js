@@ -5,7 +5,9 @@ const bcrypt = require('bcryptjs'); // Password hashing (bcrypt algorithm, pure 
 const db = require('../db'); // MySQL connection pool
 const exigirPapel = require('../middleware/papel'); // Role-based access control
 
+const idNumerico = require('../middleware/idNumerico'); // Refuses an ":id" that is not a number
 const router = express.Router();
+router.param('id', idNumerico.para('/admin/utilizadores', 'O utilizador não existe.')); // runs for every route that has :id
 
 // Roles the software administrator can GIVE to a user. They must match the ENUM in condotransparente.sql.
 // 'condomino' is not here on purpose: a resident belongs to a condominium and is created by that condominium's

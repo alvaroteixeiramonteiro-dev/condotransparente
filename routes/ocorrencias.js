@@ -4,6 +4,7 @@ const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
 const exigirPapel = require('../middleware/papel'); // Role-based access control
+const idNumerico = require('../middleware/idNumerico'); // Refuses an ":id" that is not a number
 const { acrescentarIdade } = require('../utils/idade'); // Age of an occurrence ("há 5 dias") and stalled flag
 // Allowed values, reading of the address (search, filters, sorting, page) and sort headings, shared with the resident's list
 const {
@@ -12,6 +13,7 @@ const {
 } = require('../utils/listagem');
 
 const router = express.Router();
+router.param('id', idNumerico); // runs for every route that has :id
 
 // Every route in this file requires a logged-in condominium administrator.
 // The software administrator only manages users and never sees condominiums or occurrences.

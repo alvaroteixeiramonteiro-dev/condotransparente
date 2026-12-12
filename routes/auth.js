@@ -2,6 +2,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs'); // Password hashing (bcrypt algorithm, pure JavaScript)
 const db = require('../db'); // Shared MySQL connection pool
+const limiteLogin = require('../middleware/limiteLogin'); // Limit of failed login attempts
 const router = express.Router(); // Mini-application that app.js mounts at '/'
  
 // ---------- Registration ----------
@@ -78,22 +79,38 @@ router.get('/login', (req, res) => {
 });
  
 router.post('/login', async (req, res, next) => {
-    const email = (req.body.email || '').trim();
-    const password = req.body.password || '';
- 
+    // Fields sent twice (arrays) or as objects are not text: they count as empty
+    const email = (typeof req.body.email === 'string' ? req.body.email : '').trim();
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+    // 0. Too many failed attempts: refuse before touching the database or bcrypt (which is slow on purpose).
+    // 429 = too many requests. Retry-After tells, in seconds, when to try again.
+    const espera = limiteLogin.segundosDeBloqueio(req, email);
+    if (espera > 0) {
+        res.set('Retry-After', String(espera));
+        const minutos = Math.ceil(espera / 60);
+        return res.status(429).render('login', {
+            titulo: 'Entrar',
+            erros: [`Demasiadas tentativas falhadas. Tente novamente dentro de ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}.`],
+            email,
+        });
+    }
+
     // 1. Look the user up by email
     const [linhas] = await db.query(
         'SELECT id_utilizador, nome, password_hash, papel FROM utilizadores WHERE email = ?',
         [email]
     );
     const utilizador = linhas[0]; // undefined if the email does not exist
- 
+
     // 2. Compare the typed password with the stored hash.
     // The message is the same in both cases, so nobody can find out which emails have an account.
     if (!utilizador || !(await bcrypt.compare(password, utilizador.password_hash))) {
+        limiteLogin.registarFalha(req, email);
         return res.render('login', { titulo: 'Entrar', erros: ['Email ou password errados.'], email });
     }
- 
+    limiteLogin.registarSucesso(req, email); // a correct login clears the failures of this email
+
     // 3. Create a NEW session (new id) and keep the user in it.
     // This prevents session fixation (reusing an id set before the login).
     req.session.regenerate((err) => {
