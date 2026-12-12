@@ -4,6 +4,7 @@
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const { DIAS_PARADA, acrescentarIdade } = require('../utils/idade'); // Age of an occurrence and stalled flag
+const { eventosVisiveis } = require('../utils/eventosCondomino'); // Events visible to the residents of a condominium
 
 const router = express.Router();
 
@@ -161,13 +162,16 @@ async function dadosSoftware() {
 // "morador" is undefined when the account is not linked to a condominium yet.
 async function dadosCondomino(idUtilizador) {
     const [linhas] = await db.query(
-        `SELECT c.nome AS condominio, c.morada, m.fracao
+        `SELECT c.id_condominio, c.nome AS condominio, c.morada, m.fracao
          FROM moradores m
          JOIN condominios c ON c.id_condominio = m.id_condominio
          WHERE m.id_utilizador = ?`,
         [idUtilizador]
     );
-    return { titulo: 'Painel', morador: linhas[0] };
+    // The next events the administrator made visible to this condominium (up to 5); none without a condominium
+    const morador = linhas[0];
+    const proximos = morador ? await eventosVisiveis(morador.id_condominio, { limite: 5 }) : [];
+    return { titulo: 'Painel', morador, proximos };
 }
 
 // Numbers for a condominium administrator. Every query filters by the id of the logged-in user

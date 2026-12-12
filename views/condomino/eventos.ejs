@@ -1,0 +1,63 @@
+<%# Events the administrator made visible to the residents (read-only). Rendered by GET /meu-condominio/eventos. %>
+<%# Variables from routes/condomino.js: titulo (page title), condominio (name of the resident's condominium), eventos
+    (rows: titulo, descricao, dia as "YYYY-MM-DD", hora as "HH:MM" or null) and passados (true = past events). %>
+<%- include('../partials/cabecalho') %>
+
+<h1>Eventos</h1>
+<p class="subtitulo"><%= condominio %></p>
+
+<%# Switch between upcoming and past events, and the total. There is no button that creates or changes anything. %>
+<div class="barra">
+    <div class="acoes">
+        <% if (passados) { %>
+            <a href="/meu-condominio/eventos" class="btn secundario">Ver os próximos eventos</a>
+        <% } else { %>
+            <a href="/meu-condominio/eventos?passados=1" class="btn secundario">Ver os eventos passados</a>
+        <% } %>
+    </div>
+    <span><%= eventos.length %> evento(s) <%= passados ? 'passado(s)' : 'próximo(s)' %></span>
+</div>
+
+<% if (eventos.length === 0) { %>
+    <div class="vazio">
+        <% if (passados) { %>
+            <h2>Não há eventos passados</h2>
+            <p>Os eventos de dias anteriores aparecem aqui.</p>
+            <a href="/meu-condominio/eventos" class="btn secundario">Ver os próximos eventos</a>
+        <% } else { %>
+            <h2>Não há eventos próximos</h2>
+            <p>Quando o administrador marcar uma reunião ou assembleia para os condóminos, vai aparecer aqui.</p>
+        <% } %>
+    </div>
+<% } else { %>
+    <div class="tabela-cartao">
+    <table class="tabela">
+        <caption class="so-leitor">Lista de eventos <%= passados ? 'passados' : 'próximos' %></caption>
+        <thead>
+            <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Hora</th>
+                <th scope="col">Evento</th>
+            </tr>
+        </thead>
+        <tbody>
+        <% eventos.forEach(ev => { %>
+            <tr>
+                <td data-label="Data" class="data"><%= ev.dia.split('-').reverse().join('/') %></td>
+                <td data-label="Hora" class="data"><%= ev.hora || 'Dia inteiro' %></td>
+                <td data-label="Evento">
+                    <div>
+                        <%= ev.titulo %>
+                        <% if (ev.descricao) { %>
+                            <span class="sublinha"><%= ev.descricao %></span>
+                        <% } %>
+                    </div>
+                </td>
+            </tr>
+        <% }) %>
+        </tbody>
+    </table>
+    </div>
+<% } %>
+
+<%- include('../partials/rodape') %>

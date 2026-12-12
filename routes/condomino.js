@@ -1,11 +1,13 @@
-// Resident router (condómino): what a resident sees of THEIR OWN condominium, and the one thing a resident can
-// create: a report (an occurrence with a title and a description). Served at /meu-condominio.
-// A resident can never change or delete an occurrence: only the administrator does that.
+// Resident router (condómino): what a resident sees of THEIR OWN condominium (occurrences and the events the
+// administrator made visible), and the one thing a resident can create: a report (an occurrence with a title
+// and an optional description). Served at /meu-condominio.
+// A resident can never change or delete an occurrence or an event: only the administrator does that.
 const express = require('express');
 const db = require('../db'); // MySQL connection pool
 const exigirLogin = require('../middleware/auth'); // Access control middleware
 const exigirPapel = require('../middleware/papel'); // Role-based access control
 const { acrescentarIdade } = require('../utils/idade'); // Age of an occurrence ("há 5 dias") and stalled flag
+const { eventosVisiveis } = require('../utils/eventosCondomino'); // Events the administrator made visible to residents
 const {
     ESTADOS, PRIORIDADES, POR_PAGINA, COLUNAS,
     lerParametros, construirConsulta, cabecalhosOrdenacao,
@@ -60,6 +62,17 @@ const MAX_REPORTES_POR_HORA = 5;
 function lerTexto(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
+
+// GET /meu-condominio/eventos - the events the administrator made visible to the residents of this condominium
+// (read-only). The condominium comes from the database; ?passados=1 shows the past ones.
+router.get('/eventos', async (req, res) => {
+    const casa = await obterCasa(req, res);
+    if (!casa) return;
+
+    const passados = req.query.passados === '1';
+    const eventos = await eventosVisiveis(casa.id_condominio, { passados });
+    res.render('condomino/eventos', { titulo: 'Eventos', condominio: casa.nome, eventos, passados });
+});
 
 // GET /meu-condominio/ocorrencias - the occurrences of the resident's condominium: search by title, filters (status,
 // priority), sorting by column and pages of 10, exactly like the administrator's list, but read-only.

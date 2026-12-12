@@ -1,6 +1,6 @@
 <%# Agenda: the logged-in user's events. Rendered by GET /eventos. %>
 <%# Variables from routes/eventos.js: titulo (page title), eventos (array of rows: id_evento, titulo, descricao,
-    dia as "YYYY-MM-DD" and hora as "HH:MM" or null) and passados (true when showing the past events). %>
+    dia as "YYYY-MM-DD", hora as "HH:MM" or null, visivel 0/1 and condominio (name or null = all)) and passados (true when showing the past events). %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Agenda</h1>
@@ -54,6 +54,10 @@
                     <%# The div keeps title and description together as ONE block on small screens (the cell is a flex row there) %>
                     <div>
                         <%= ev.titulo %>
+                        <%# Shown only when the residents can see the event (the reused "condomino" style is the resident colour) %>
+                        <% if (Number(ev.visivel) === 1) { %>
+                            <span class="etiqueta longa" data-valor="condomino">Visível para condóminos<%= ev.condominio ? ': ' + ev.condominio : '' %></span>
+                        <% } %>
                         <%# Only the beginning of a long description is shown here; the full text is in the edit form %>
                         <% if (ev.descricao) { %>
                             <span class="sublinha"><%= ev.descricao.length > 100 ? ev.descricao.slice(0, 100) + '…' : ev.descricao %></span>

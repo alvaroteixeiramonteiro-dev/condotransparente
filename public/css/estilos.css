@@ -936,6 +936,16 @@ button.perigo:hover,
     font-size: 0.75em;
 }
 
+/* A badge with a long text (for example "Visível para condóminos: Edifício Flores"): it may wrap instead of
+   pushing the page wider than a phone screen. */
+.etiqueta.longa {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 0.25rem;
+    white-space: normal;
+    text-align: center;
+}
+
 /* Priority: Alta (red), Média (amber), Baixa (neutral) */
 .etiqueta[data-valor="Alta"] {
     background: var(--erro-fundo);

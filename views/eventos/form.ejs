@@ -1,6 +1,7 @@
 <%# Form to create or edit an event. Rendered by GET/POST /eventos/novo and by GET/POST /eventos/:id/editar. %>
 <%# Variables from routes/eventos.js: titulo (page title), acao (where the form is sent), evento (titulo, descricao,
-    dia as "YYYY-MM-DD", hora as "HH:MM" or empty) and erros (array). %>
+    dia as "YYYY-MM-DD", hora as "HH:MM" or empty, visivel true/false, id_condominio as text or empty),
+    condominios (the administrator's condominiums: id_condominio, nome) and erros (array). %>
 <%- include('../partials/cabecalho') %>
 <%- include('../partials/migalhas', { itens: [ { texto: 'Agenda', href: '/eventos' }, { texto: titulo } ] }) %>
 <h1><%= titulo %></h1>
@@ -25,6 +26,24 @@
 
     <label for="descricao">Descrição</label>
     <textarea id="descricao" name="descricao" rows="4" maxlength="1000"><%= evento.descricao %></textarea>
+
+    <%# Visibility for the residents. Unticked = private (only the administrator sees the event).
+        Ticked = the residents see the title, date, time AND description on their "Eventos" page. %>
+    <label class="check" for="visivel">
+        <input type="checkbox" id="visivel" name="visivel" value="1" aria-describedby="ajuda-visivel" <%= evento.visivel ? 'checked' : '' %>>
+        <span>Visível para os condóminos</span>
+    </label>
+    <p class="ajuda" id="ajuda-visivel">Os condóminos veem o título, a data, a hora e a descrição. Não escreva aqui informação que só o administrador deve ver.</p>
+
+    <%# Which residents see it. Only used when the box above is ticked. %>
+    <label for="id_condominio">Condomínio dos condóminos</label>
+    <select id="id_condominio" name="id_condominio" aria-describedby="ajuda-condominio">
+        <option value="">Todos os meus condomínios</option>
+        <% condominios.forEach(c => { %>
+            <option value="<%= c.id_condominio %>" <%= String(c.id_condominio) === String(evento.id_condominio) ? 'selected' : '' %>><%= c.nome %></option>
+        <% }) %>
+    </select>
+    <p class="ajuda" id="ajuda-condominio">Só conta se marcar «Visível para os condóminos».</p>
 
     <div class="acoes">
         <button type="submit">Guardar</button>

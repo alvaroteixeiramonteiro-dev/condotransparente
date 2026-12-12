@@ -1,6 +1,6 @@
 <%# Dashboard of a resident (condómino). Rendered by GET / when the logged-in user has the role "condomino". %>
-<%# Variables from routes/painel.js: titulo (page title) and morador (condominio, morada, fracao), or undefined when
-    the account is not linked to a condominium. "utilizador" (header) is the logged-in user. %>
+<%# Variables from routes/painel.js: titulo (page title), morador (condominio, morada, fracao), or undefined when
+    the account is not linked to a condominium, and proximos (the next events visible to residents, up to 5). "utilizador" (header) is the logged-in user. %>
 <%- include('../partials/cabecalho') %>
 
 <h1>Painel</h1>
@@ -22,6 +22,26 @@
             <a href="/meu-condominio/ocorrencias" class="btn">Ver as ocorrências do condomínio</a>
             <a href="/meu-condominio/ocorrencias/nova" class="btn secundario">Reportar ocorrência</a>
         </div>
+    </section>
+
+    <%# The next events the administrator made visible to the residents (read-only) %>
+    <section aria-labelledby="proximos-eventos">
+        <h2 id="proximos-eventos">Próximos eventos</h2>
+        <% if (proximos.length === 0) { %>
+            <div class="vazio">
+                <p>Não há eventos próximos para o seu condomínio.</p>
+            </div>
+        <% } else { %>
+            <ul class="lista-eventos">
+                <% proximos.forEach(e => { %>
+                    <li>
+                        <span class="data"><%= e.dia.split('-').reverse().join('/') %> · <%= e.hora || 'Dia inteiro' %></span>
+                        <span><%= e.titulo %></span>
+                    </li>
+                <% }) %>
+            </ul>
+            <p class="ver-mais"><a href="/meu-condominio/eventos">Ver todos os eventos</a></p>
+        <% } %>
     </section>
 <% } else { %>
     <%# The account exists but has no row in "moradores": nothing to show, so say what to do %>
