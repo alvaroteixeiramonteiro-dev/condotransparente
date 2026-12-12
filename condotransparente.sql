@@ -69,6 +69,11 @@ CREATE TABLE `moradores` (
 -- Agenda: the own events of a condominium administrator (meetings, inspections, deadlines).
 -- hora_inicio is optional: without it the event lasts the whole day.
 -- Deleting a user deletes their events (ON DELETE CASCADE).
+-- visivel_condominos: 0 = private (only the administrator sees it, the default); 1 = the residents also see it,
+--   on their "Eventos" page. id_condominio says WHICH residents: NULL = the residents of every condominium of
+--   the administrator, a number = only the residents of that condominium. It only matters when the event is visible.
+--   Deleting a condominium deletes the events that were only for it (CASCADE): turning them into NULL would show
+--   them to the residents of the other condominiums.
 CREATE TABLE `eventos` (
   `id_evento` int AUTO_INCREMENT PRIMARY KEY,
   `id_utilizador` int NOT NULL,
@@ -76,8 +81,12 @@ CREATE TABLE `eventos` (
   `descricao` text NULL,
   `data_evento` date NOT NULL,
   `hora_inicio` time NULL,
+  `visivel_condominos` tinyint(1) NOT NULL DEFAULT 0,
+  `id_condominio` int NULL,
   CONSTRAINT fk_eventos_utilizadores FOREIGN KEY (id_utilizador)
-  REFERENCES utilizadores(id_utilizador) ON DELETE CASCADE
+  REFERENCES utilizadores(id_utilizador) ON DELETE CASCADE,
+  CONSTRAINT fk_eventos_condominios FOREIGN KEY (id_condominio)
+  REFERENCES condominios(id_condominio) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
@@ -114,8 +123,10 @@ INSERT INTO `ocorrencias` (`id_condominio`, `titulo`, `descricao`, `prioridade`,
 
 -- Demo events. The dates are relative to the day the script is imported (CURDATE),
 -- so the agenda always shows past and upcoming events.
-INSERT INTO `eventos` (`id_utilizador`, `titulo`, `descricao`, `data_evento`, `hora_inicio`) VALUES
-(1, 'Reunião com a empresa de limpeza', 'Rever o plano de limpeza das escadas.', DATE_ADD(CURDATE(), INTERVAL -2 DAY), '15:00:00'),
-(1, 'Inspeção anual do elevador', 'Acompanhar o técnico no Edifício Flores.', DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:30:00'),
-(1, 'Assembleia de condóminos', 'Ordem de trabalhos: obras na garagem e orçamento do próximo ano.', DATE_ADD(CURDATE(), INTERVAL 10 DAY), '19:00:00'),
-(1, 'Renovação do seguro do condomínio', NULL, DATE_ADD(CURDATE(), INTERVAL 18 DAY), NULL);
+-- Some are visible to the residents: the elevator inspection only to the Edifício Flores (id 1), the assembly to
+-- every condominium, and the other two stay private to the administrator.
+INSERT INTO `eventos` (`id_utilizador`, `titulo`, `descricao`, `data_evento`, `hora_inicio`, `visivel_condominos`, `id_condominio`) VALUES
+(1, 'Reunião com a empresa de limpeza', 'Rever o plano de limpeza das escadas.', DATE_ADD(CURDATE(), INTERVAL -2 DAY), '15:00:00', 0, NULL),
+(1, 'Inspeção anual do elevador', 'Acompanhar o técnico no Edifício Flores.', DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:30:00', 1, 1),
+(1, 'Assembleia de condóminos', 'Ordem de trabalhos: obras na garagem e orçamento do próximo ano.', DATE_ADD(CURDATE(), INTERVAL 10 DAY), '19:00:00', 1, NULL),
+(1, 'Renovação do seguro do condomínio', NULL, DATE_ADD(CURDATE(), INTERVAL 18 DAY), NULL, 0, NULL);
